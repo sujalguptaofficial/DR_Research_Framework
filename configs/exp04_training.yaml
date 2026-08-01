@@ -50,7 +50,7 @@ augmentation:
 # shared `data` section so every architecture consumes the same dataset
 # contract.
 model:
-  architecture: resnet50
+  architecture: densenet121
   weights: imagenet
   dense_units: 256
   dropout_rate: 0.30
