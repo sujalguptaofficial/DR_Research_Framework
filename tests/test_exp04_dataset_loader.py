@@ -77,7 +77,10 @@ class EXP04DatasetLoaderTests(unittest.TestCase):
         self.assertEqual(self.config.training.fine_tuning.unfreeze_layers, 10)
         self.assertEqual(artifacts.checkpoint_path.name, "best_densenet121.keras")
         self.assertEqual(artifacts.feature_extractor_path.name, "feature_extractor.keras")
-        self.assertEqual(artifacts.tensorboard_dir.name, "densenet121")
+        self.assertEqual(artifacts.root.name, "densenet121")
+        self.assertEqual(artifacts.tensorboard_dir.name, "tensorboard")
+        self.assertEqual(artifacts.cache_dir.name, "cache")
+        self.assertEqual(artifacts.dataset_validation_path.parent.name, "reports")
 
         resnet_config = replace(
             self.config,
@@ -85,7 +88,19 @@ class EXP04DatasetLoaderTests(unittest.TestCase):
         )
         resnet_artifacts = ExperimentArtifacts.from_config(resnet_config)
         self.assertEqual(resnet_artifacts.checkpoint_path.name, "best_resnet50.keras")
-        self.assertEqual(resnet_artifacts.tensorboard_dir.name, "resnet50")
+        self.assertEqual(resnet_artifacts.root.name, "resnet50")
+        self.assertEqual(resnet_artifacts.tensorboard_dir.name, "tensorboard")
+        self.assertNotEqual(artifacts.root, resnet_artifacts.root)
+        self.assertNotEqual(artifacts.feature_extractor_path, resnet_artifacts.feature_extractor_path)
+        self.assertNotEqual(artifacts.cache_dir, resnet_artifacts.cache_dir)
+        self.assertEqual(
+            artifacts.feature_extractor_path,
+            self.config.data.paths.output_dir / "densenet121" / "models" / "feature_extractor.keras",
+        )
+        self.assertEqual(
+            resnet_artifacts.feature_extractor_path,
+            self.config.data.paths.output_dir / "resnet50" / "models" / "feature_extractor.keras",
+        )
 
     def test_densenet121_builder_uses_the_shared_model_contract(self) -> None:
         """The model factory receives the requested top-less ImageNet backbone."""

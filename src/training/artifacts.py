@@ -10,7 +10,7 @@ from src.training.config import EXP04Config
 
 @dataclass(frozen=True)
 class ExperimentArtifacts:
-    """All generated baseline artifacts rooted at ``outputs/EXP04``."""
+    """All generated artifacts rooted at one configured EXP04 backbone directory."""
 
     root: Path
     checkpoint_path: Path
@@ -25,21 +25,24 @@ class ExperimentArtifacts:
     accuracy_plot_path: Path
     confusion_matrix_path: Path
     tensorboard_dir: Path
+    cache_dir: Path
+    dataset_validation_path: Path
     summary_path: Path
     config_copy_path: Path
     log_path: Path
 
     @classmethod
     def from_config(cls, config: EXP04Config) -> "ExperimentArtifacts":
-        """Create the fixed publication artifact layout from configured output root."""
+        """Create the isolated publication artifact layout for one CNN backbone."""
 
-        root = config.data.paths.output_dir
+        architecture = config.model.architecture
+        root = config.data.paths.output_dir / architecture
         checkpoints = root / "checkpoints"
         models = root / "models"
         metrics = root / "metrics"
         predictions = root / "predictions"
         visualizations = root / "visualizations"
-        architecture = config.model.architecture
+        reports = root / "reports"
         return cls(
             root=root,
             checkpoint_path=checkpoints / f"best_{architecture}.keras",
@@ -53,8 +56,10 @@ class ExperimentArtifacts:
             loss_plot_path=visualizations / "loss.png",
             accuracy_plot_path=visualizations / "accuracy.png",
             confusion_matrix_path=visualizations / "confusion_matrix.png",
-            tensorboard_dir=root / "tensorboard" / architecture,
-            summary_path=root / "experiment_summary.txt",
+            tensorboard_dir=root / "tensorboard",
+            cache_dir=root / "cache",
+            dataset_validation_path=reports / "dataset_validation.json",
+            summary_path=reports / "experiment_summary.txt",
             config_copy_path=root / "config.yaml",
             log_path=root / "logs" / "training.log",
         )
@@ -75,6 +80,8 @@ class ExperimentArtifacts:
             self.accuracy_plot_path,
             self.confusion_matrix_path,
             self.tensorboard_dir / ".keep",
+            self.cache_dir / ".keep",
+            self.dataset_validation_path,
             self.summary_path,
             self.config_copy_path,
             self.log_path,

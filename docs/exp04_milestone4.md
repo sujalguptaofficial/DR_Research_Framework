@@ -41,14 +41,14 @@ python experiments/EXP04/run.py --validate-only
 ## Generated artifacts
 
 The best DenseNet121 model is saved as
-`outputs/EXP04/checkpoints/best_densenet121.keras`. The shared output root also
-contains `metrics/history.json`, `metrics/metrics.json`,
+`outputs/EXP04/densenet121/checkpoints/best_densenet121.keras`. Its isolated
+output root also contains `metrics/history.json`, `metrics/metrics.json`,
 `metrics/validation_metrics.json`, `metrics/classification_report.csv`,
 `predictions/validation_predictions.csv`, the training CSV log, publication
-plots, and `models/feature_extractor.keras`.
+plots, and `models/feature_extractor.keras` at
+`outputs/EXP04/densenet121/models/feature_extractor.keras`.
 
 `feature_extractor.keras` returns the tensor immediately after global average
 pooling, so each image produces a 1,024-dimensional DenseNet121 feature vector
-for Milestone 5. Since this is the shared baseline export path, retain the
-Milestone 3 ResNet50 export separately before running Milestone 4 if both
-serialized extractors are needed at the same time.
+for Milestone 5. The ResNet50 and DenseNet121 artifact directories are isolated,
+so both serialized feature extractors coexist without overwriting each other.

@@ -108,14 +108,18 @@ def main() -> int:
             config.seed,
         )
         validation_report = validate_exp04_dataset(config)
-        write_validation_report(validation_report, artifacts.root / "dataset_validation.json")
+        write_validation_report(validation_report, artifacts.dataset_validation_path)
         LOGGER.info("Dataset validation completed without split leakage.")
         if arguments.validate_only:
             print("Dataset validation completed successfully.")
             return 0
 
         configure_reproducibility(config.seed, config.training.reproducibility)
-        datasets = build_exp04_datasets(config, validation_report)
+        datasets = build_exp04_datasets(
+            config,
+            validation_report,
+            cache_directory=artifacts.cache_dir,
+        )
         validate_dataset_bundle(datasets, config)
         LOGGER.info("Training and validation datasets match the configured CNN contract.")
 

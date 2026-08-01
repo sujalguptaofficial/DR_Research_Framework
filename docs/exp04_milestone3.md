@@ -70,7 +70,7 @@ Every callback is configured in `configs/exp04_training.yaml`:
 
 - `ModelCheckpoint` saves only the best full model by validation accuracy.
 - `CSVLogger` writes `metrics/training_log.csv` across both phases.
-- `TensorBoard` writes `tensorboard/resnet50/`.
+- `TensorBoard` writes `tensorboard/` within the ResNet50 artifact directory.
 - `EarlyStopping` and `ReduceLROnPlateau` are implemented but disabled by
   default. This preserves the existing architecture document's fixed 30-epoch
   baseline; enable them only for a separately documented ablation.
@@ -83,21 +83,25 @@ mixed-precision details in `metrics/metrics.json`.
 
 ```text
 outputs/EXP04/
-├── checkpoints/best_resnet50.keras
-├── models/feature_extractor.keras
-├── metrics/
+└── resnet50/
+    ├── checkpoints/best_resnet50.keras
+    ├── models/feature_extractor.keras
+    ├── metrics/
 │   ├── history.json
 │   ├── metrics.json
 │   ├── validation_metrics.json
 │   ├── training_log.csv
 │   └── classification_report.csv
-├── predictions/validation_predictions.csv
-├── visualizations/loss.png
-├── visualizations/accuracy.png
-├── visualizations/confusion_matrix.png
-├── tensorboard/resnet50/
-├── experiment_summary.txt
-└── config.yaml
+    ├── predictions/validation_predictions.csv
+    ├── visualizations/loss.png
+    ├── visualizations/accuracy.png
+    ├── visualizations/confusion_matrix.png
+    ├── tensorboard/
+    ├── cache/
+    ├── reports/
+    │   ├── dataset_validation.json
+    │   └── experiment_summary.txt
+    └── config.yaml
 ```
 
 The feature extractor ends at the trained global-average-pooling layer and is

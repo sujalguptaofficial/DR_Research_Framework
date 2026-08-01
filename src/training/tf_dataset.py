@@ -87,7 +87,12 @@ def load_normalized_array(
     return np.asarray(image, dtype=np.float32)
 
 
-def _cache_dataset(dataset: Any, split: ValidatedSplit, config: EXP04Config) -> Any:
+def _cache_dataset(
+    dataset: Any,
+    split: ValidatedSplit,
+    config: EXP04Config,
+    cache_directory: Path | None = None,
+) -> Any:
     """Optionally cache loaded pre-augmentation tensors on disk.
 
     Caching occurs before shuffle and augmentation.  Therefore every epoch can
@@ -97,7 +102,7 @@ def _cache_dataset(dataset: Any, split: ValidatedSplit, config: EXP04Config) -> 
     if not config.pipeline.cache.enabled:
         return dataset
 
-    cache_directory = config.pipeline.cache.directory
+    cache_directory = cache_directory or config.pipeline.cache.directory
     cache_directory.mkdir(parents=True, exist_ok=True)
     cache_path = cache_directory / f"{split.name}-{split.fingerprint[:16]}.cache"
     LOGGER.info("Using disk cache for %s: %s", split.name, cache_path)
@@ -118,6 +123,7 @@ def build_split_dataset(
     config: EXP04Config,
     *,
     training: bool,
+    cache_directory: Path | None = None,
 ) -> Any:
     """Build one performant, correctly isolated TensorFlow dataset split.
 
@@ -153,7 +159,7 @@ def build_split_dataset(
         num_parallel_calls=tensorflow.data.AUTOTUNE,
         deterministic=config.pipeline.deterministic,
     )
-    dataset = _cache_dataset(dataset, split, config)
+    dataset = _cache_dataset(dataset, split, config, cache_directory)
 
     if training:
         if config.pipeline.shuffle.enabled:
@@ -199,18 +205,29 @@ def build_split_dataset(
 def build_exp04_datasets(
     config: EXP04Config,
     validation_report: DatasetValidationReport,
+    *,
+    cache_directory: Path | None = None,
 ) -> DatasetBundle:
-    """Build the train, validation, and locked-test datasets after validation."""
+    """Build datasets after validation, optionally routing cache files per backbone."""
 
     return DatasetBundle(
         train=build_split_dataset(
-            validation_report.splits["train"], config, training=True
+            validation_report.splits["train"],
+            config,
+            training=True,
+            cache_directory=cache_directory,
         ),
         valid=build_split_dataset(
-            validation_report.splits["valid"], config, training=False
+            validation_report.splits["valid"],
+            config,
+            training=False,
+            cache_directory=cache_directory,
         ),
         test=build_split_dataset(
-            validation_report.splits["test"], config, training=False
+            validation_report.splits["test"],
+            config,
+            training=False,
+            cache_directory=cache_directory,
         ),
     )
 
