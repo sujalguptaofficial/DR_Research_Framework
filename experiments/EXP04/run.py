@@ -1,10 +1,11 @@
-"""EXP04 Milestone 2 entry point: validate and build TensorFlow datasets."""
+"""EXP04 Milestone 3 entry point: ResNet50 baseline training and evaluation."""
 
 from __future__ import annotations
 
 import argparse
 import logging
 from pathlib import Path
+import shutil
 import sys
 from typing import Any
 
@@ -13,120 +14,152 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.training.config import load_exp04_config
+from src.training.artifacts import ExperimentArtifacts
+from src.training.config import ConfigurationError, load_exp04_config
+from src.training.model_factory import build_feature_extractor
 from src.training.project_structure import (
     DatasetValidationError,
     validate_exp04_dataset,
     write_validation_report,
 )
-from src.training.tf_dataset import (
-    TensorFlowDependencyError,
-    build_exp04_datasets,
-    set_tensorflow_seed,
+from src.training.reporting import (
+    build_training_metrics,
+    save_history,
+    save_training_metrics,
+    write_experiment_summary,
 )
+from src.training.runtime import configure_reproducibility
+from src.training.tf_dataset import TensorFlowDependencyError, build_exp04_datasets
+from src.training.trainer import TwoPhaseCNNTrainer
+
+
+LOGGER = logging.getLogger(__name__)
 
 
 def parse_arguments() -> argparse.Namespace:
-    """Read an optional configuration path and an optional batch-check skip flag."""
+    """Read the optional YAML location and a dependency-free validation switch."""
 
     parser = argparse.ArgumentParser(
-        description="Validate EXP04 data and build leakage-safe tf.data datasets."
+        description="Train and evaluate the EXP04 ResNet50 baseline."
     )
     parser.add_argument(
         "--config",
         type=Path,
         default=PROJECT_ROOT / "configs" / "exp04_training.yaml",
-        help="Path to the EXP04 YAML configuration file.",
+        help="Path to the complete EXP04 YAML configuration.",
     )
     parser.add_argument(
-        "--skip-batch-check",
+        "--validate-only",
         action="store_true",
-        help="Validate inputs and save the report without constructing TensorFlow datasets.",
+        help="Validate the CSV/NPY contract and write its report without TensorFlow.",
     )
     return parser.parse_args()
 
 
-def configure_logging(output_dir: Path) -> None:
-    """Send concise progress to the terminal and a full record to EXP04 logs."""
+def configure_logging(log_path: Path) -> None:
+    """Write timestamped training events to terminal and the EXP04 log artifact."""
 
-    log_directory = output_dir / "logs"
-    log_directory.mkdir(parents=True, exist_ok=True)
+    log_path.parent.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
-        handlers=[
-            logging.StreamHandler(),
-            logging.FileHandler(log_directory / "dataset_loader.log", encoding="utf-8"),
-        ],
+        handlers=[logging.StreamHandler(), logging.FileHandler(log_path, encoding="utf-8")],
         force=True,
     )
 
 
-def print_validation_summary(report: Any) -> None:
-    """Print the small, human-readable proof that data integrity checks passed."""
+def validate_dataset_bundle(datasets: Any, config: Any) -> None:
+    """Confirm the existing Milestone 2 datasets satisfy the model input contract."""
 
-    print("\nDataset validation passed")
-    print("-" * 70)
-    for split_name, split in report.splits.items():
-        print(
-            f"{split_name.capitalize():<10} {split.record_count:>4} images "
-            f"| classes: {split.class_distribution}"
-        )
-    print(f"Split overlaps: {report.cross_split_overlaps}")
-
-
-def inspect_first_batches(datasets: Any) -> None:
-    """Materialize one batch per split to prove shapes, labels, and loading work."""
-
-    print("\nTensorFlow batch check")
-    print("-" * 70)
-    for split_name, dataset in (
-        ("train", datasets.train),
-        ("valid", datasets.valid),
-        ("test", datasets.test),
-    ):
+    for split_name, dataset in (("training", datasets.train), ("validation", datasets.valid)):
+        if dataset is None:
+            raise ValueError(f"The {split_name} dataset was not created.")
         images, labels = next(iter(dataset.take(1)))
-        print(
-            f"{split_name.capitalize():<10} images={tuple(images.shape)} "
-            f"dtype={images.dtype.name} | labels={tuple(labels.shape)} "
-            f"dtype={labels.dtype.name}"
-        )
+        if tuple(images.shape[1:]) != config.data.image_shape:
+            raise ValueError(
+                f"{split_name.capitalize()} image shape {tuple(images.shape[1:])} "
+                f"does not match configured shape {config.data.image_shape}."
+            )
+        if config.pipeline.label_mode == "one_hot":
+            if labels.shape.rank != 2 or labels.shape[-1] != config.data.num_classes:
+                raise ValueError(
+                    f"{split_name.capitalize()} labels must be one-hot vectors with "
+                    f"{config.data.num_classes} classes."
+                )
+        elif labels.shape.rank != 1:
+            raise ValueError(f"{split_name.capitalize()} sparse labels must be rank 1.")
 
 
 def main() -> int:
-    """Run the entire Milestone 2 preflight and optional TensorFlow batch check."""
+    """Execute validation, two-phase training, best-checkpoint evaluation, and reports."""
 
     arguments = parse_arguments()
     try:
         config = load_exp04_config(arguments.config, PROJECT_ROOT)
-        config.data.paths.output_dir.mkdir(parents=True, exist_ok=True)
-        configure_logging(config.data.paths.output_dir)
+        artifacts = ExperimentArtifacts.from_config(config)
+        artifacts.create_directories()
+        configure_logging(artifacts.log_path)
+        shutil.copy2(config.config_path, artifacts.config_copy_path)
 
-        print("=" * 70)
-        print("DR Research Framework")
-        print("Experiment 04 : Milestone 2 — Dataset Loader & Augmentation")
-        print("=" * 70)
-        print(f"Configuration: {config.config_path}")
-        print("Validating CSV metadata, EXP03 arrays, and split isolation...")
-
-        report = validate_exp04_dataset(config)
-        report_path = config.data.paths.output_dir / "dataset_validation.json"
-        write_validation_report(report, report_path)
-        print_validation_summary(report)
-        print(f"Validation artifact: {report_path}")
-
-        if arguments.skip_batch_check:
-            print("\nBatch check skipped. Dataset integrity verification completed.")
+        LOGGER.info("EXP04 Milestone 3 started with seed=%d.", config.seed)
+        validation_report = validate_exp04_dataset(config)
+        write_validation_report(validation_report, artifacts.root / "dataset_validation.json")
+        LOGGER.info("Dataset validation completed without split leakage.")
+        if arguments.validate_only:
+            print("Dataset validation completed successfully.")
             return 0
 
-        set_tensorflow_seed(config.seed)
-        datasets = build_exp04_datasets(config, report)
-        inspect_first_batches(datasets)
-        print("\nMilestone 2 completed: datasets are ready for future CNN training.")
+        configure_reproducibility(config.seed, config.training.reproducibility)
+        datasets = build_exp04_datasets(config, validation_report)
+        validate_dataset_bundle(datasets, config)
+        LOGGER.info("Training and validation datasets match the configured CNN contract.")
+
+        # Plotting libraries are imported only for an actual TensorFlow run so
+        # `--validate-only` remains fast and usable in a minimal environment.
+        from src.training.evaluation import (
+            evaluate_validation_set,
+            plot_training_curves,
+            save_evaluation_artifacts,
+        )
+
+        trainer = TwoPhaseCNNTrainer(config, artifacts)
+        training_result = trainer.fit(datasets)
+        history = save_history(training_result, artifacts)
+        training_metrics = build_training_metrics(training_result, config, history)
+        save_training_metrics(training_metrics, artifacts)
+        plot_training_curves(history, artifacts)
+
+        evaluation_result = evaluate_validation_set(
+            training_result.model,
+            datasets.valid,
+            config,
+        )
+        save_evaluation_artifacts(
+            evaluation_result,
+            validation_report,
+            artifacts,
+            config,
+        )
+        feature_extractor = build_feature_extractor(training_result.model, config)
+        feature_extractor.save(artifacts.feature_extractor_path)
+        write_experiment_summary(
+            config,
+            artifacts,
+            training_metrics,
+            evaluation_result.metrics,
+        )
+        LOGGER.info("Evaluation completed; feature extractor saved to %s", artifacts.feature_extractor_path)
+        LOGGER.info("EXP04 Milestone 3 finished successfully.")
         return 0
-    except (DatasetValidationError, FileNotFoundError, TensorFlowDependencyError, ValueError) as error:
-        logging.getLogger(__name__).error("EXP04 Milestone 2 stopped safely: %s", error)
-        print(f"\nERROR: {error}", file=sys.stderr)
+    except (
+        ConfigurationError,
+        DatasetValidationError,
+        FileNotFoundError,
+        TensorFlowDependencyError,
+        ValueError,
+    ) as error:
+        LOGGER.error("EXP04 Milestone 3 stopped safely: %s", error)
+        print(f"ERROR: {error}", file=sys.stderr)
         return 1
 
 

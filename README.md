@@ -56,10 +56,14 @@ python experiments/EXP03/run.py   # Preprocessing
 python experiments/EXP04/run.py   # Training and evaluation
 ```
 
-At the current Milestone 2 stage, the EXP04 command validates all CSV-to-NPY
+EXP04 Milestone 2 validates all CSV-to-NPY
 mappings, validates array integrity, applies training-only augmentation, and
 constructs the TensorFlow datasets for the later CNN-training milestone.
 See `docs/exp04_milestone2.md` for beginner-friendly setup and verification.
+
+EXP04 Milestone 3 now trains the ResNet50 baseline in two phases and writes
+checkpoints, validation metrics, figures, TensorBoard logs, and a GAP feature
+extractor. See `docs/exp04_milestone3.md` before starting the full run.
 
 ### Step 4: Find results
 

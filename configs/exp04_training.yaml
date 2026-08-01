@@ -1,6 +1,6 @@
 experiment:
   name: EXP04
-  milestone: 2
+  milestone: 3
   seed: 42
 
 # These are paths relative to the repository root.  Keeping them here makes
@@ -45,3 +45,69 @@ augmentation:
   brightness_limit: 0.10
   contrast_limit: 0.10
   brightness_contrast_probability: 0.20
+
+# Milestone 3 baseline model. The image size and class count remain in the
+# shared `data` section so every architecture consumes the same dataset
+# contract.
+model:
+  architecture: resnet50
+  weights: imagenet
+  dense_units: 256
+  dropout_rate: 0.30
+  activation: relu
+  classifier_activation: softmax
+  loss: categorical_crossentropy
+  metrics: [accuracy]
+
+training:
+  verbose: 2
+  warmup:
+    epochs: 5
+    learning_rate: 0.001
+  fine_tuning:
+    enabled: true
+    epochs: 25
+    learning_rate: 0.0001
+    unfreeze_layers: 10
+    freeze_batch_normalization: true
+  callbacks:
+    early_stopping:
+      # Disabled by default to preserve the architecture document's fixed
+      # 30-epoch baseline. Enable deliberately for an early-stopping ablation.
+      enabled: false
+      monitor: val_loss
+      mode: min
+      patience: 5
+      min_delta: 0.0
+      restore_best_weights: false
+      start_from_epoch: 0
+      verbose: 1
+    reduce_lr_on_plateau:
+      # Also disabled for the documented fixed-learning-rate baseline.
+      enabled: false
+      monitor: val_loss
+      mode: min
+      factor: 0.5
+      patience: 3
+      min_delta: 0.0
+      cooldown: 0
+      min_learning_rate: 0.000001
+      verbose: 1
+    checkpoint:
+      monitor: val_accuracy
+      mode: max
+      verbose: 1
+      save_best_only: true
+      save_weights_only: false
+      save_freq: epoch
+    csv_logger:
+      separator: ","
+    tensorboard:
+      enabled: true
+      histogram_freq: 0
+      write_graph: true
+      update_freq: epoch
+      profile_batch: 0
+  reproducibility:
+    enable_op_determinism: true
+    mixed_precision: false
