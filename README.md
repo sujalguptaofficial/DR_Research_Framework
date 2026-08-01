@@ -1,0 +1,79 @@
+# SMOTEENN-Powered Stacked Ensemble for Diabetic Retinopathy Grading
+
+A publication-quality diabetic retinopathy grading pipeline using the 
+APTOS 2019 Blindness Detection dataset.
+
+## The Core Contribution
+
+This project applies SMOTEENN hybrid resampling to CNN-extracted 
+feature vectors for five-class DR grading. SMOTEENN corrects severe 
+class imbalance (9.4:1 ratio between No DR and Severe DR) at the 
+feature level, inside each cross-validation fold, with no data leakage.
+
+This work investigates the application of feature-space
+SMOTEENN within a stacked ensemble framework for diabetic
+retinopathy grading.
+
+## Architecture Summary
+
+ResNet50 (2,048-dim) + DenseNet121 (1,024-dim)
+→ 3,072-dim concatenated GAP features
+→ L2 normalization
+→ SMOTEENN balancing (training fold only)
+→ Transformer meta-learner + LightGBM meta-learner (parallel)
+→ Averaged probability output
+→ Five-class DR grade prediction
+
+## Reported Results
+
+| Metric | Value |
+|--------|-------|
+| Weighted F1-score | reported after experiment |
+| G-Mean | reported after experiment |
+| Test Set Size | 366 images |
+
+## Quick Start
+
+### Step 1: Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+For EXP04, create the environment with Python 3.10, 3.11, 3.12, or 3.13.
+TensorFlow does not currently publish a Python 3.14 wheel.
+
+### Step 2: Download dataset
+
+Follow instructions in docs/dataset.md
+
+### Step 3: Run experiments in order
+
+```bash
+python experiments/EXP01/run.py   # Dataset verification
+python experiments/EXP02/run.py   # EDA
+python experiments/EXP03/run.py   # Preprocessing
+python experiments/EXP04/run.py   # Training and evaluation
+```
+
+At the current Milestone 2 stage, the EXP04 command validates all CSV-to-NPY
+mappings, validates array integrity, applies training-only augmentation, and
+constructs the TensorFlow datasets for the later CNN-training milestone.
+See `docs/exp04_milestone2.md` for beginner-friendly setup and verification.
+
+### Step 4: Find results
+
+All outputs saved to outputs/ folder organized by experiment.
+
+## Reproducibility
+
+All random seeds fixed in configs/. Results identical on every run 
+with the same seed. Full experiment log saved to outputs/.
+
+## Citation
+
+[To be added after publication]
+
+## License
+
+MIT License — see LICENSE file.

@@ -1,0 +1,52 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+
+# Virtual environments
+.venv/
+.venv-1/
+.venv-2/
+.venv-exp04/
+venv/
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Generated outputs
+outputs/
+
+# Python cache
+.pytest_cache/
+.mypy_cache/
+
+# Temporary files
+*.tmp
+*.swp
+
+# Environment variables
+.env
+
+# Model checkpoints
+*.h5
+*.keras
+*.ckpt
+*.pth
+*.pt 
+
+# TensorBoard
+runs/
+
+# Dataset
+dataset/raw/
+dataset/processed/

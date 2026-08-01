@@ -1,0 +1,47 @@
+experiment:
+  name: EXP04
+  milestone: 2
+  seed: 42
+
+# These are paths relative to the repository root.  Keeping them here makes
+# the loader portable: cloning the project to another computer does not require
+# editing Python source files.
+data:
+  paths:
+    train_csv: dataset/raw/train.csv
+    valid_csv: dataset/raw/valid.csv
+    test_csv: dataset/raw/test.csv
+    train_normalized: outputs/EXP03/train/normalize
+    valid_normalized: outputs/EXP03/val/normalize
+    test_normalized: outputs/EXP03/test/normalize
+    output_dir: outputs/EXP04
+  id_column: id_code
+  label_column: diagnosis
+  image_shape: [224, 224, 3]
+  image_dtype: float32
+  num_classes: 5
+  validate_array_contents: true
+
+pipeline:
+  batch_size: 16
+  label_mode: one_hot
+  deterministic: true
+  shuffle:
+    enabled: true
+    buffer_size: 1024
+    reshuffle_each_iteration: true
+  cache:
+    # Disk caching avoids keeping roughly 1.6 GB of training tensors in RAM.
+    # The cache is automatically versioned from the validated input manifest.
+    enabled: true
+    directory: outputs/EXP04/cache
+  drop_remainder_train: false
+
+augmentation:
+  enabled: true
+  horizontal_flip_probability: 0.50
+  rotation_limit_degrees: 15
+  rotation_probability: 0.50
+  brightness_limit: 0.10
+  contrast_limit: 0.10
+  brightness_contrast_probability: 0.20
