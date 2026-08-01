@@ -61,9 +61,10 @@ mappings, validates array integrity, applies training-only augmentation, and
 constructs the TensorFlow datasets for the later CNN-training milestone.
 See `docs/exp04_milestone2.md` for beginner-friendly setup and verification.
 
-EXP04 Milestone 3 now trains the ResNet50 baseline in two phases and writes
-checkpoints, validation metrics, figures, TensorBoard logs, and a GAP feature
-extractor. See `docs/exp04_milestone3.md` before starting the full run.
+EXP04 Milestone 3 trains the ResNet50 baseline in two phases. EXP04 Milestone 4
+uses the identical validated data and trainer workflow for DenseNet121, writing
+the best DenseNet121 checkpoint and its 1,024-dimensional GAP feature
+extractor. See `docs/exp04_milestone4.md` before starting the full run.
 
 ### Step 4: Find results
 

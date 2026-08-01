@@ -1,4 +1,4 @@
-"""EXP04 Milestone 3 entry point: ResNet50 baseline training and evaluation."""
+"""EXP04 entry point for configured CNN baseline training and evaluation."""
 
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ def parse_arguments() -> argparse.Namespace:
     """Read the optional YAML location and a dependency-free validation switch."""
 
     parser = argparse.ArgumentParser(
-        description="Train and evaluate the EXP04 ResNet50 baseline."
+        description="Train and evaluate the configured EXP04 CNN baseline."
     )
     parser.add_argument(
         "--config",
@@ -101,7 +101,12 @@ def main() -> int:
         configure_logging(artifacts.log_path)
         shutil.copy2(config.config_path, artifacts.config_copy_path)
 
-        LOGGER.info("EXP04 Milestone 3 started with seed=%d.", config.seed)
+        LOGGER.info(
+            "EXP04 Milestone %d %s baseline started with seed=%d.",
+            config.milestone,
+            config.model.architecture,
+            config.seed,
+        )
         validation_report = validate_exp04_dataset(config)
         write_validation_report(validation_report, artifacts.root / "dataset_validation.json")
         LOGGER.info("Dataset validation completed without split leakage.")
@@ -127,7 +132,7 @@ def main() -> int:
         history = save_history(training_result, artifacts)
         training_metrics = build_training_metrics(training_result, config, history)
         save_training_metrics(training_metrics, artifacts)
-        plot_training_curves(history, artifacts)
+        plot_training_curves(history, artifacts, config.model.architecture)
 
         evaluation_result = evaluate_validation_set(
             training_result.model,
@@ -149,7 +154,11 @@ def main() -> int:
             evaluation_result.metrics,
         )
         LOGGER.info("Evaluation completed; feature extractor saved to %s", artifacts.feature_extractor_path)
-        LOGGER.info("EXP04 Milestone 3 finished successfully.")
+        LOGGER.info(
+            "EXP04 Milestone %d %s baseline finished successfully.",
+            config.milestone,
+            config.model.architecture,
+        )
         return 0
     except (
         ConfigurationError,
@@ -158,7 +167,7 @@ def main() -> int:
         TensorFlowDependencyError,
         ValueError,
     ) as error:
-        LOGGER.error("EXP04 Milestone 3 stopped safely: %s", error)
+        LOGGER.error("EXP04 stopped safely: %s", error)
         print(f"ERROR: {error}", file=sys.stderr)
         return 1
 

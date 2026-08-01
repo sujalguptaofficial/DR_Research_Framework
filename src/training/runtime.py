@@ -26,7 +26,7 @@ def get_tensorflow() -> Any:
     except ImportError as error:
         raise TensorFlowDependencyError(
             "TensorFlow is not installed. Create a Python 3.10-3.13 environment "
-            "and install requirements.txt before running EXP04 Milestone 3."
+            "and install requirements.txt before running EXP04 training."
         ) from error
 
 

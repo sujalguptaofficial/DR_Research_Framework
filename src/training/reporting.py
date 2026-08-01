@@ -69,7 +69,7 @@ def build_training_metrics(
     if not validation_accuracy or not validation_loss:
         raise ValueError(
             "Training history lacks validation accuracy or validation loss. "
-            "Milestone 3 requires the configured 'accuracy' metric."
+            "EXP04 requires the configured 'accuracy' metric."
         )
     best_index = int(np.argmax(validation_accuracy))
     counts = parameter_counts(result.model)
@@ -104,7 +104,7 @@ def build_training_metrics(
 
 
 def save_training_metrics(metrics: dict[str, Any], artifacts: ExperimentArtifacts) -> None:
-    """Persist the compact training-metrics artifact required by Milestone 3."""
+    """Persist the compact training-metrics artifact required by EXP04."""
 
     write_json(metrics, artifacts.run_metrics_path)
 
@@ -119,7 +119,8 @@ def write_experiment_summary(
 
     lines = [
         "=" * 70,
-        "EXP04 MILESTONE 3 — RESNET50 BASELINE SUMMARY",
+        f"EXP04 MILESTONE {config.milestone} — "
+        f"{config.model.architecture.upper()} BASELINE SUMMARY",
         "=" * 70,
         f"Model name: {config.model.architecture}",
         f"Training time (seconds): {training_metrics['total_training_time_seconds']:.2f}",

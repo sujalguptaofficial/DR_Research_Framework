@@ -411,7 +411,7 @@ def _load_training_config(training: Mapping[str, Any]) -> TrainingConfig:
         save_freq=_require_key(checkpoint, "save_freq", "training.callbacks.checkpoint"),
     )
     if not checkpoint_config.save_best_only or checkpoint_config.save_weights_only:
-        raise ConfigurationError("Milestone 3 requires a full-model, best-only checkpoint.")
+        raise ConfigurationError("EXP04 requires a full-model, best-only checkpoint.")
     return TrainingConfig(
         verbose=_as_int(_require_key(training, "verbose", "training"), "training.verbose"),
         warmup=TrainingPhaseConfig(

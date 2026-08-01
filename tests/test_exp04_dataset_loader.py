@@ -18,6 +18,7 @@ from src.training.config import load_exp04_config
 from src.training.artifacts import ExperimentArtifacts
 from src.training.project_structure import validate_exp04_dataset
 from src.training.tf_dataset import load_normalized_array
+from src.models.densenet121 import build_densenet121_backbone
 
 
 class EXP04DatasetLoaderTests(unittest.TestCase):
@@ -64,19 +65,55 @@ class EXP04DatasetLoaderTests(unittest.TestCase):
         self.assertEqual(image.dtype, np.float32)
         self.assertTrue(np.isfinite(image).all())
 
-    def test_milestone_three_training_configuration_and_artifacts(self) -> None:
-        """The ResNet50 baseline must retain the shared Milestone 2 data contract."""
+    def test_milestone_four_training_configuration_and_artifacts(self) -> None:
+        """DenseNet121 must retain the shared Milestone 2 data contract."""
 
         artifacts = ExperimentArtifacts.from_config(self.config)
 
-        self.assertEqual(self.config.milestone, 3)
-        self.assertEqual(self.config.model.architecture, "resnet50")
+        self.assertEqual(self.config.milestone, 4)
+        self.assertEqual(self.config.model.architecture, "densenet121")
         self.assertEqual(self.config.model.weights, "imagenet")
         self.assertEqual(self.config.training.warmup.epochs, 5)
         self.assertEqual(self.config.training.fine_tuning.unfreeze_layers, 10)
-        self.assertEqual(artifacts.checkpoint_path.name, "best_resnet50.keras")
+        self.assertEqual(artifacts.checkpoint_path.name, "best_densenet121.keras")
         self.assertEqual(artifacts.feature_extractor_path.name, "feature_extractor.keras")
-        self.assertEqual(artifacts.tensorboard_dir.name, "resnet50")
+        self.assertEqual(artifacts.tensorboard_dir.name, "densenet121")
+
+        resnet_config = replace(
+            self.config,
+            model=replace(self.config.model, architecture="resnet50"),
+        )
+        resnet_artifacts = ExperimentArtifacts.from_config(resnet_config)
+        self.assertEqual(resnet_artifacts.checkpoint_path.name, "best_resnet50.keras")
+        self.assertEqual(resnet_artifacts.tensorboard_dir.name, "resnet50")
+
+    def test_densenet121_builder_uses_the_shared_model_contract(self) -> None:
+        """The model factory receives the requested top-less ImageNet backbone."""
+
+        captured: dict[str, object] = {}
+
+        class Applications:
+            @staticmethod
+            def DenseNet121(**kwargs: object) -> dict[str, object]:
+                captured.update(kwargs)
+                return kwargs
+
+        class Keras:
+            applications = Applications()
+
+        class TensorFlow:
+            keras = Keras()
+
+        backbone = build_densenet121_backbone(
+            self.config.data.image_shape,
+            self.config.model.weights,
+            TensorFlow(),
+        )
+
+        self.assertFalse(captured["include_top"])
+        self.assertEqual(captured["weights"], "imagenet")
+        self.assertEqual(captured["input_shape"], (224, 224, 3))
+        self.assertEqual(backbone, captured)
 
 
 if __name__ == "__main__":

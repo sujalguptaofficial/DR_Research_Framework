@@ -122,17 +122,23 @@ def save_evaluation_artifacts(
             "prediction_probability": prediction_probability,
         }
     ).to_csv(artifacts.predictions_path, index=False)
-    _plot_confusion_matrix(result, artifacts.confusion_matrix_path, target_names)
+    _plot_confusion_matrix(
+        result,
+        artifacts.confusion_matrix_path,
+        target_names,
+        config.model.architecture,
+    )
 
 
 def plot_training_curves(
     history: dict[str, list[float]],
     artifacts: ExperimentArtifacts,
+    model_name: str,
 ) -> None:
     """Generate 300-dpi loss and accuracy curves from the complete history."""
 
-    _plot_curve(history, "loss", "Loss", artifacts.loss_plot_path)
-    _plot_curve(history, "accuracy", "Accuracy", artifacts.accuracy_plot_path)
+    _plot_curve(history, "loss", "Loss", artifacts.loss_plot_path, model_name)
+    _plot_curve(history, "accuracy", "Accuracy", artifacts.accuracy_plot_path, model_name)
 
 
 def _plot_curve(
@@ -140,6 +146,7 @@ def _plot_curve(
     metric: str,
     label: str,
     output_path: Path,
+    model_name: str,
 ) -> None:
     """Render one training-versus-validation curve at publication resolution."""
 
@@ -150,7 +157,7 @@ def _plot_curve(
     epochs = np.arange(1, len(history[metric]) + 1)
     axis.plot(epochs, history[metric], label=f"Training {label.lower()}", linewidth=2.2)
     axis.plot(epochs, history[f"val_{metric}"], label=f"Validation {label.lower()}", linewidth=2.2)
-    axis.set_title(f"ResNet50 Baseline {label}")
+    axis.set_title(f"{model_name} Baseline {label}")
     axis.set_xlabel("Epoch")
     axis.set_ylabel(label)
     axis.legend(frameon=False)
@@ -163,6 +170,7 @@ def _plot_confusion_matrix(
     result: EvaluationResult,
     output_path: Path,
     target_names: list[str],
+    model_name: str,
 ) -> None:
     """Render a readable five-class validation confusion matrix at 300 dpi."""
 
@@ -184,7 +192,7 @@ def _plot_confusion_matrix(
         yticklabels=target_names,
         ax=axis,
     )
-    axis.set_title("ResNet50 Validation Confusion Matrix")
+    axis.set_title(f"{model_name} Validation Confusion Matrix")
     axis.set_xlabel("Predicted label")
     axis.set_ylabel("True label")
     figure.savefig(output_path, dpi=300, bbox_inches="tight")

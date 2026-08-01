@@ -1,6 +1,6 @@
 experiment:
   name: EXP04
-  milestone: 3
+  milestone: 4
   seed: 42
 
 # These are paths relative to the repository root.  Keeping them here makes
@@ -46,11 +46,11 @@ augmentation:
   contrast_limit: 0.10
   brightness_contrast_probability: 0.20
 
-# Milestone 3 baseline model. The image size and class count remain in the
+# Milestone 4 DenseNet121 baseline. The image size and class count remain in the
 # shared `data` section so every architecture consumes the same dataset
 # contract.
 model:
-  architecture: resnet50
+  architecture: densenet121
   weights: imagenet
   dense_units: 256
   dropout_rate: 0.30

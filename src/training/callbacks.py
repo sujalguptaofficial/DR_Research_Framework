@@ -50,7 +50,7 @@ def create_callbacks(
     """Build ModelCheckpoint, CSVLogger, TensorBoard, and optional callbacks.
 
     The checkpoint threshold carries the best warm-up value into fine-tuning,
-    so phase two cannot overwrite ``best_resnet50.keras`` with an inferior
+    so phase two cannot overwrite the best configured backbone checkpoint with an inferior
     model simply because its callback starts with an empty history.
     """
 

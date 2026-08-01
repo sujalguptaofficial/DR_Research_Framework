@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Callable
 
+from src.models.densenet121 import build_densenet121_backbone
 from src.models.resnet50 import build_resnet50_backbone
 from src.training.config import EXP04Config
 from src.training.runtime import get_tensorflow
@@ -27,10 +28,12 @@ def _backbone_builder(architecture: str, tensorflow: Any) -> Callable[..., Any]:
 
     builders: dict[str, Callable[..., Any]] = {
         "resnet50": build_resnet50_backbone,
+        "densenet121": build_densenet121_backbone,
     }
     if architecture not in builders:
         raise ModelConfigurationError(
-            f"{architecture!r} is not implemented in Milestone 3; use 'resnet50'."
+            f"{architecture!r} is not implemented in EXP04; use 'resnet50' or "
+            "'densenet121'."
         )
     return builders[architecture]
 

@@ -1,4 +1,4 @@
-"""Centralized EXP04 Milestone 3 output locations."""
+"""Centralized EXP04 output locations for configured CNN backbones."""
 
 from __future__ import annotations
 
@@ -39,9 +39,10 @@ class ExperimentArtifacts:
         metrics = root / "metrics"
         predictions = root / "predictions"
         visualizations = root / "visualizations"
+        architecture = config.model.architecture
         return cls(
             root=root,
-            checkpoint_path=checkpoints / "best_resnet50.keras",
+            checkpoint_path=checkpoints / f"best_{architecture}.keras",
             feature_extractor_path=models / "feature_extractor.keras",
             history_path=metrics / "history.json",
             run_metrics_path=metrics / "metrics.json",
@@ -52,7 +53,7 @@ class ExperimentArtifacts:
             loss_plot_path=visualizations / "loss.png",
             accuracy_plot_path=visualizations / "accuracy.png",
             confusion_matrix_path=visualizations / "confusion_matrix.png",
-            tensorboard_dir=root / "tensorboard" / "resnet50",
+            tensorboard_dir=root / "tensorboard" / architecture,
             summary_path=root / "experiment_summary.txt",
             config_copy_path=root / "config.yaml",
             log_path=root / "logs" / "training.log",
