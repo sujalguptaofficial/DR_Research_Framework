@@ -66,6 +66,10 @@ uses the identical validated data and trainer workflow for DenseNet121, writing
 the best DenseNet121 checkpoint and its 1,024-dimensional GAP feature
 extractor. See `docs/exp04_milestone4.md` before starting the full run.
 
+EXP05 loads the two saved CNN feature extractors without retraining and creates
+aligned 3,072-dimensional fused feature matrices for the next meta-learning
+milestone. See `docs/exp05_milestone5.md`.
+
 ### Step 4: Find results
 
 All outputs saved to outputs/ folder organized by experiment.

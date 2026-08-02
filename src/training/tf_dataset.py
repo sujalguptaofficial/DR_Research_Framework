@@ -124,12 +124,12 @@ def build_split_dataset(
     *,
     training: bool,
     cache_directory: Path | None = None,
+    inference: bool = False,
 ) -> Any:
     """Build one performant, correctly isolated TensorFlow dataset split.
 
-    Training alone is shuffled and augmented.  Validation and test datasets
-    receive only the already-normalized EXP03 arrays, preventing augmentation
-    leakage into model-selection or final evaluation data.
+    Training alone is shuffled and augmented.  Set ``inference=True`` to reuse
+    this loader for ordered, augmentation-free feature extraction.
     """
 
     tensorflow = _get_tensorflow()
@@ -161,7 +161,7 @@ def build_split_dataset(
     )
     dataset = _cache_dataset(dataset, split, config, cache_directory)
 
-    if training:
+    if training and not inference:
         if config.pipeline.shuffle.enabled:
             buffer_size = min(config.pipeline.shuffle.buffer_size, split.record_count)
             dataset = dataset.shuffle(
@@ -197,7 +197,7 @@ def build_split_dataset(
     )
     dataset = dataset.batch(
         config.pipeline.batch_size,
-        drop_remainder=config.pipeline.drop_remainder_train if training else False,
+        drop_remainder=config.pipeline.drop_remainder_train if training and not inference else False,
     )
     return dataset.prefetch(tensorflow.data.AUTOTUNE)
 
@@ -207,8 +207,9 @@ def build_exp04_datasets(
     validation_report: DatasetValidationReport,
     *,
     cache_directory: Path | None = None,
+    inference: bool = False,
 ) -> DatasetBundle:
-    """Build datasets after validation, optionally routing cache files per backbone."""
+    """Build datasets after validation, optionally for ordered inference."""
 
     return DatasetBundle(
         train=build_split_dataset(
@@ -216,18 +217,21 @@ def build_exp04_datasets(
             config,
             training=True,
             cache_directory=cache_directory,
+            inference=inference,
         ),
         valid=build_split_dataset(
             validation_report.splits["valid"],
             config,
             training=False,
             cache_directory=cache_directory,
+            inference=inference,
         ),
         test=build_split_dataset(
             validation_report.splits["test"],
             config,
             training=False,
             cache_directory=cache_directory,
+            inference=inference,
         ),
     )
 

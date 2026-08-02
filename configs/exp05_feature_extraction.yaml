@@ -1,0 +1,14 @@
+experiment:
+  name: EXP05
+  milestone: 5
+  seed: 42
+
+# Reuses the full EXP04 data and batching contract. EXP05 selects ordered,
+# augmentation-free inference without duplicating any loader configuration.
+exp04_config: configs/exp04_training.yaml
+
+models:
+  resnet50: outputs/EXP04/resnet50/models/feature_extractor.keras
+  densenet121: outputs/EXP04/densenet121/models/feature_extractor.keras
+
+output_dir: outputs/EXP05
