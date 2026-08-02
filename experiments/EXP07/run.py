@@ -9,7 +9,7 @@ from src.meta_learning.artifacts import EXP07Artifacts
 from src.meta_learning.config import load_exp07_config
 from src.meta_learning.model import build_transformer
 from src.meta_learning.pipeline import evaluate, load_and_validate, save_outputs, NumericalStabilityCallback
-from src.meta_learning.visualization import generate_figures
+from src.meta_learning.visualization import regenerate_incorrect_figures
 from src.training.runtime import configure_reproducibility, get_tensorflow
 
 LOGGER = logging.getLogger(__name__)
@@ -44,7 +44,13 @@ def main() -> int:
     test = evaluate(best, data["test"][0], data["test"][1], config.training["batch_size"], config.model["num_classes"])
     history = {key: [float(v) for v in values] for key, values in fit.history.items()}
     save_outputs(config, artifacts, data, best, history, validation, test, elapsed)
-    metrics = json.loads((artifacts.metrics / "metrics.json").read_text(encoding="utf-8")); metrics["validation"]["per_class"] = json.loads(json.dumps({})); generate_figures(history, metrics["validation"], artifacts.visualizations)
+    regenerate_incorrect_figures(
+        history,
+        data["test"][1],
+        test[1],
+        artifacts.visualizations,
+        fallback_learning_rate=config.training["learning_rate"],
+    )
     best.save(artifacts.models / "transformer.keras")
     LOGGER.info("EXP07 completed successfully")
     return 0
