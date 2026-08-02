@@ -1,0 +1,15 @@
+experiment:
+  name: EXP06
+  milestone: 6
+  seed: 42
+
+inputs:
+  train_features: outputs/EXP05/features/fused/train_features_l2.npy
+  validation_features: outputs/EXP05/features/fused/validation_features_l2.npy
+  test_features: outputs/EXP05/features/fused/test_features_l2.npy
+  train_labels: outputs/EXP05/labels/train_labels.npy
+  validation_labels: outputs/EXP05/labels/validation_labels.npy
+  test_labels: outputs/EXP05/labels/test_labels.npy
+
+output_dir: outputs/EXP06
+tsne_max_samples: 1000

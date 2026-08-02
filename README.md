@@ -70,6 +70,10 @@ EXP05 loads the two saved CNN feature extractors without retraining and creates
 aligned 3,072-dimensional fused feature matrices for the next meta-learning
 milestone. See `docs/exp05_milestone5.md`.
 
+EXP06 balances only the EXP05 training feature matrix with deterministic
+SMOTEENN; validation and test features remain canonical EXP05 artifacts. See
+`docs/exp06_milestone6.md`.
+
 ### Step 4: Find results
 
 All outputs saved to outputs/ folder organized by experiment.
