@@ -1,0 +1,12 @@
+experiment:
+  seed: 42
+  bootstrap_iterations: 1000
+  confidence_level: 0.95
+  dpi: 300
+inputs:
+  test_labels: outputs/EXP05/labels/test_labels.npy
+  exp09_probabilities: outputs/EXP09/final_probabilities.npy
+  exp09_predictions: outputs/EXP09/final_predictions.csv
+  exp09_model: outputs/EXP09/models/final_model/lightgbm.pkl
+  exp09_features: outputs/EXP05/features/fused/test_features_l2.npy
+output_dir: outputs/EXP10
