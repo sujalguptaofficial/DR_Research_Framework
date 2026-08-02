@@ -1,0 +1,8 @@
+experiment:
+  seed: 42
+  hash_algorithm: sha256
+  output_dir: outputs/EXP11
+  source_output_dir: outputs
+  bootstrap_source: outputs/EXP10/statistics/bootstrap_results.json
+  pdf_dpi: 300
+  package_name: DR_Research_Framework_Final.zip
