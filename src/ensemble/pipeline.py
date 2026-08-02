@@ -3,6 +3,7 @@ from __future__ import annotations
 import json, platform, subprocess, time
 from pathlib import Path
 import joblib, lightgbm as lgb, numpy as np
+from imblearn.combine import SMOTEENN
 from sklearn.model_selection import StratifiedKFold
 from sklearn.metrics import accuracy_score, f1_score, roc_auc_score, average_precision_score, confusion_matrix, classification_report, balanced_accuracy_score, cohen_kappa_score, matthews_corrcoef
 from sklearn.preprocessing import label_binarize
@@ -33,7 +34,8 @@ def run_cv(c,cfg,tx,ty,vx,vy):
     skf=StratifiedKFold(n_splits=c.folds,shuffle=True,random_state=c.seed); oof=np.zeros((len(tx),c.model.get("num_classes",5)),float); fold_metrics=[]; started=time.perf_counter()
     for fold,(train_idx,val_idx) in enumerate(skf.split(tx,ty),1):
         if set(train_idx)&set(val_idx): raise RuntimeError("Fold isolation violated")
-        model=build_model(cfg); model.fit(tx[train_idx],ty[train_idx]); p=validate_probabilities(model.predict_proba(tx[val_idx]),len(val_idx),cfg.model.get("num_classes",5)); oof[val_idx]=p
+        resampled_x, resampled_y = SMOTEENN(random_state=c.seed).fit_resample(tx[train_idx], ty[train_idx])
+        model=build_model(cfg); model.fit(resampled_x,resampled_y); p=validate_probabilities(model.predict_proba(tx[val_idx]),len(val_idx),cfg.model.get("num_classes",5)); oof[val_idx]=p
         d=cfg.output/f"models/fold{fold}"; d.mkdir(parents=True,exist_ok=True); joblib.dump(model,d/"lightgbm.pkl"); np.save(cfg.output/f"models/fold{fold}_probabilities.npy",p); m=metrics(ty[val_idx],p,cfg.model.get("num_classes",5)); write_json(m,cfg.output/f"models/fold{fold}_metrics.json"); fold_metrics.append(m)
     write_json({k:{"mean":float(np.nanmean([m[k] for m in fold_metrics])),"std":float(np.nanstd([m[k] for m in fold_metrics])),"ci95":float(1.96*np.nanstd([m[k] for m in fold_metrics])/np.sqrt(c.folds))} for k in ("accuracy","macro_f1","macro_roc_auc","macro_ap")},cfg.output/"cv_summary.json")
     write_json({"fold_training_seconds":time.perf_counter()-started,"cross_validation_seconds":time.perf_counter()-started},cfg.output/"runtime_report.json"); return oof,fold_metrics

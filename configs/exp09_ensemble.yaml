@@ -4,8 +4,8 @@ experiment:
   seed: 42
   folds: 3
 inputs:
-  train_features: outputs/EXP06/features/balanced_train_features.npy
-  train_labels: outputs/EXP06/features/balanced_train_labels.npy
+  train_features: outputs/EXP05/features/fused/train_features_l2.npy
+  train_labels: outputs/EXP05/labels/train_labels.npy
   validation_features: outputs/EXP05/features/fused/validation_features_l2.npy
   validation_labels: outputs/EXP05/labels/validation_labels.npy
   test_features: outputs/EXP05/features/fused/test_features_l2.npy
