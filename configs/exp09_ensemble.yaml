@@ -1,0 +1,29 @@
+experiment:
+  name: EXP09
+  milestone: 9
+  seed: 42
+  folds: 3
+inputs:
+  train_features: outputs/EXP06/features/balanced_train_features.npy
+  train_labels: outputs/EXP06/features/balanced_train_labels.npy
+  validation_features: outputs/EXP05/features/fused/validation_features_l2.npy
+  validation_labels: outputs/EXP05/labels/validation_labels.npy
+  test_features: outputs/EXP05/features/fused/test_features_l2.npy
+  test_labels: outputs/EXP05/labels/test_labels.npy
+output_dir: outputs/EXP09
+model:
+  objective: multiclass
+  num_classes: 5
+  n_estimators: 300
+  learning_rate: 0.03
+  num_leaves: 31
+  max_depth: -1
+  min_child_samples: 20
+  subsample: 1.0
+  colsample_bytree: 1.0
+  reg_alpha: 0.0
+  reg_lambda: 0.0
+  verbosity: -1
+tta:
+  enabled: false
+  feature_transforms: [identity]
