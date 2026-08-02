@@ -4,7 +4,7 @@ Machine Information
 ==========================
 
 Generated:
-2026-08-02T21:26:28.272609
+2026-08-02T21:31:20.656761
 
 Hostname:
 Mac.bbrouter
@@ -34,19 +34,19 @@ RAM (bytes):
 17179869184
 
 Python:
-3.14.6 (v3.14.6:c63aec69bd5, Jun 10 2026, 08:07:54) [Clang 21.0.0 (clang-2100.1.1.101)]
+3.13.14 (main, Jun 10 2026, 12:24:04) [Clang 21.0.0 (clang-2100.0.123.102)]
 
 Executable:
-/Users/sujalgupta/Downloads/DR_Research_Framework/.venv/bin/python
+/Users/sujalgupta/Downloads/DR_Research_Framework/.venv-exp04/bin/python
 
 Git:
-970314e4ce5701554c16923ea07ae7c3d982933a
+bd98c7da915134215e036444290a5e6b7a37238f
 
 Branch:
 paper-writing
 
 Pip:
-pip 26.1.2 from /Users/sujalgupta/Downloads/DR_Research_Framework/.venv/lib/python3.14/site-packages/pip (python 3.14)
+pip 26.2 from /Users/sujalgupta/Downloads/DR_Research_Framework/.venv-exp04/lib/python3.13/site-packages/pip (python 3.13)
 
 Git Version:
 git version 2.50.1 (Apple Git-155)

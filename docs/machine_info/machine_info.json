@@ -1,5 +1,5 @@
 {
-    "timestamp": "2026-08-02T21:26:28.272609",
+    "timestamp": "2026-08-02T21:31:20.656761",
     "hostname": "Mac.bbrouter",
     "username": "sujalgupta",
     "platform": {
@@ -11,8 +11,8 @@
         "architecture": "64bit"
     },
     "python": {
-        "version": "3.14.6 (v3.14.6:c63aec69bd5, Jun 10 2026, 08:07:54) [Clang 21.0.0 (clang-2100.1.1.101)]",
-        "executable": "/Users/sujalgupta/Downloads/DR_Research_Framework/.venv/bin/python"
+        "version": "3.13.14 (main, Jun 10 2026, 12:24:04) [Clang 21.0.0 (clang-2100.0.123.102)]",
+        "executable": "/Users/sujalgupta/Downloads/DR_Research_Framework/.venv-exp04/bin/python"
     },
     "hardware": {
         "cpu_brand": "Apple M5",
@@ -28,14 +28,14 @@
         "mps": "True"
     },
     "software": {
-        "pip": "pip 26.1.2 from /Users/sujalgupta/Downloads/DR_Research_Framework/.venv/lib/python3.14/site-packages/pip (python 3.14)",
+        "pip": "pip 26.2 from /Users/sujalgupta/Downloads/DR_Research_Framework/.venv-exp04/lib/python3.13/site-packages/pip (python 3.13)",
         "git": "git version 2.50.1 (Apple Git-155)",
-        "timezone": "Sun Aug  2 21:26:32 IST 2026",
+        "timezone": "Sun Aug  2 21:31:22 IST 2026",
         "locale": "LANG=\"C.UTF-8\"\nLC_COLLATE=\"C.UTF-8\"\nLC_CTYPE=\"C.UTF-8\"\nLC_MESSAGES=\"C.UTF-8\"\nLC_MONETARY=\"C.UTF-8\"\nLC_NUMERIC=\"C.UTF-8\"\nLC_TIME=\"C.UTF-8\"\nLC_ALL="
     },
     "git": {
         "branch": "paper-writing",
-        "commit": "970314e4ce5701554c16923ea07ae7c3d982933a",
-        "status": "?? scripts/"
+        "commit": "bd98c7da915134215e036444290a5e6b7a37238f",
+        "status": ""
     }
 }
