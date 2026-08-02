@@ -1,5 +1,5 @@
 {
-    "timestamp": "2026-08-02T21:31:20.656761",
+    "timestamp": "2026-08-02T23:21:15.368604",
     "hostname": "Mac.bbrouter",
     "username": "sujalgupta",
     "platform": {
@@ -21,7 +21,7 @@
         "memory_bytes": "17179869184",
         "model": "Mac17,3"
     },
-    "disk": "Filesystem        Size    Used   Avail Capacity iused ifree %iused  Mounted on\n/dev/disk3s3s1   460Gi    12Gi   193Gi     6%    459k  2.0G    0%   /\ndevfs            198Ki   198Ki     0Bi   100%     686     0  100%   /dev\n/dev/disk3s6     460Gi   2.0Gi   193Gi     2%       2  2.0G    0%   /System/Volumes/VM\n/dev/disk3s4     460Gi   8.5Gi   193Gi     5%    1.5k  2.0G    0%   /System/Volumes/Preboot\n/dev/disk3s2     460Gi    48Mi   193Gi     1%     106  2.0G    0%   /System/Volumes/Update\n/dev/disk1s2     550Mi   6.0Mi   529Mi     2%       1  5.4M    0%   /System/Volumes/xarts\n/dev/disk1s1     550Mi   5.9Mi   529Mi     2%      38  5.4M    0%   /System/Volumes/iSCPreboot\n/dev/disk1s3     550Mi   4.7Mi   529Mi     1%     782  5.4M    0%   /System/Volumes/Hardware\n/dev/disk3s1     460Gi   243Gi   193Gi    56%    1.1M  2.0G    0%   /System/Volumes/Data\nmap auto_home      0Bi     0Bi     0Bi   100%       0     0     -   /System/Volumes/Data/home",
+    "disk": "Filesystem        Size    Used   Avail Capacity iused ifree %iused  Mounted on\n/dev/disk3s3s1   460Gi    12Gi   192Gi     6%    459k  2.0G    0%   /\ndevfs            198Ki   198Ki     0Bi   100%     686     0  100%   /dev\n/dev/disk3s6     460Gi   3.0Gi   192Gi     2%       3  2.0G    0%   /System/Volumes/VM\n/dev/disk3s4     460Gi   8.5Gi   192Gi     5%    1.5k  2.0G    0%   /System/Volumes/Preboot\n/dev/disk3s2     460Gi    47Mi   192Gi     1%     106  2.0G    0%   /System/Volumes/Update\n/dev/disk1s2     550Mi   6.0Mi   529Mi     2%       1  5.4M    0%   /System/Volumes/xarts\n/dev/disk1s1     550Mi   5.9Mi   529Mi     2%      38  5.4M    0%   /System/Volumes/iSCPreboot\n/dev/disk1s3     550Mi   4.7Mi   529Mi     1%     782  5.4M    0%   /System/Volumes/Hardware\n/dev/disk3s1     460Gi   243Gi   192Gi    56%    1.1M  2.0G    0%   /System/Volumes/Data\nmap auto_home      0Bi     0Bi     0Bi   100%       0     0     -   /System/Volumes/Data/home",
     "gpu": {
         "metal": "Graphics/Displays:\n\n    Apple M5:\n\n      Chipset Model: Apple M5\n      Type: GPU\n      Bus: Built-In\n      Total Number of Cores: 8\n      Vendor: Apple (0x106b)\n      Metal Support: Metal 4\n      Displays:\n        Color LCD:\n          Display Type: Built-in Liquid Retina Display\n          Resolution: 2560 x 1664 Retina\n          Main Display: Yes\n          Mirror: Off\n          Online: Yes\n          Automatically Adjust Brightness: Yes\n          Connection Type: Internal",
         "cuda": "False",
@@ -30,12 +30,12 @@
     "software": {
         "pip": "pip 26.2 from /Users/sujalgupta/Downloads/DR_Research_Framework/.venv-exp04/lib/python3.13/site-packages/pip (python 3.13)",
         "git": "git version 2.50.1 (Apple Git-155)",
-        "timezone": "Sun Aug  2 21:31:22 IST 2026",
+        "timezone": "Sun Aug  2 23:21:17 IST 2026",
         "locale": "LANG=\"C.UTF-8\"\nLC_COLLATE=\"C.UTF-8\"\nLC_CTYPE=\"C.UTF-8\"\nLC_MESSAGES=\"C.UTF-8\"\nLC_MONETARY=\"C.UTF-8\"\nLC_NUMERIC=\"C.UTF-8\"\nLC_TIME=\"C.UTF-8\"\nLC_ALL="
     },
     "git": {
-        "branch": "paper-writing",
-        "commit": "bd98c7da915134215e036444290a5e6b7a37238f",
-        "status": ""
+        "branch": "main",
+        "commit": "9addaa477c6639b1d1fd7e1140620c86e4d47416",
+        "status": "M docs/machine_info/README.txt\n D docs/machine_info/environment_variables.txt\n M docs/machine_info/machine_info.json\n?? scripts/security_audit.py"
     }
 }
