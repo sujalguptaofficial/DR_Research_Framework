@@ -1,0 +1,41 @@
+{
+    "timestamp": "2026-08-02T21:26:28.272609",
+    "hostname": "Mac.bbrouter",
+    "username": "sujalgupta",
+    "platform": {
+        "system": "Darwin",
+        "release": "25.5.0",
+        "version": "Darwin Kernel Version 25.5.0: Tue Jun  9 22:28:17 PDT 2026; root:xnu-12377.121.10~1/RELEASE_ARM64_T8142",
+        "machine": "arm64",
+        "processor": "arm",
+        "architecture": "64bit"
+    },
+    "python": {
+        "version": "3.14.6 (v3.14.6:c63aec69bd5, Jun 10 2026, 08:07:54) [Clang 21.0.0 (clang-2100.1.1.101)]",
+        "executable": "/Users/sujalgupta/Downloads/DR_Research_Framework/.venv/bin/python"
+    },
+    "hardware": {
+        "cpu_brand": "Apple M5",
+        "physical_cores": "10",
+        "logical_cores": "10",
+        "memory_bytes": "17179869184",
+        "model": "Mac17,3"
+    },
+    "disk": "Filesystem        Size    Used   Avail Capacity iused ifree %iused  Mounted on\n/dev/disk3s3s1   460Gi    12Gi   193Gi     6%    459k  2.0G    0%   /\ndevfs            198Ki   198Ki     0Bi   100%     686     0  100%   /dev\n/dev/disk3s6     460Gi   2.0Gi   193Gi     2%       2  2.0G    0%   /System/Volumes/VM\n/dev/disk3s4     460Gi   8.5Gi   193Gi     5%    1.5k  2.0G    0%   /System/Volumes/Preboot\n/dev/disk3s2     460Gi    48Mi   193Gi     1%     106  2.0G    0%   /System/Volumes/Update\n/dev/disk1s2     550Mi   6.0Mi   529Mi     2%       1  5.4M    0%   /System/Volumes/xarts\n/dev/disk1s1     550Mi   5.9Mi   529Mi     2%      38  5.4M    0%   /System/Volumes/iSCPreboot\n/dev/disk1s3     550Mi   4.7Mi   529Mi     1%     782  5.4M    0%   /System/Volumes/Hardware\n/dev/disk3s1     460Gi   243Gi   193Gi    56%    1.1M  2.0G    0%   /System/Volumes/Data\nmap auto_home      0Bi     0Bi     0Bi   100%       0     0     -   /System/Volumes/Data/home",
+    "gpu": {
+        "metal": "Graphics/Displays:\n\n    Apple M5:\n\n      Chipset Model: Apple M5\n      Type: GPU\n      Bus: Built-In\n      Total Number of Cores: 8\n      Vendor: Apple (0x106b)\n      Metal Support: Metal 4\n      Displays:\n        Color LCD:\n          Display Type: Built-in Liquid Retina Display\n          Resolution: 2560 x 1664 Retina\n          Main Display: Yes\n          Mirror: Off\n          Online: Yes\n          Automatically Adjust Brightness: Yes\n          Connection Type: Internal",
+        "cuda": "False",
+        "mps": "True"
+    },
+    "software": {
+        "pip": "pip 26.1.2 from /Users/sujalgupta/Downloads/DR_Research_Framework/.venv/lib/python3.14/site-packages/pip (python 3.14)",
+        "git": "git version 2.50.1 (Apple Git-155)",
+        "timezone": "Sun Aug  2 21:26:32 IST 2026",
+        "locale": "LANG=\"C.UTF-8\"\nLC_COLLATE=\"C.UTF-8\"\nLC_CTYPE=\"C.UTF-8\"\nLC_MESSAGES=\"C.UTF-8\"\nLC_MONETARY=\"C.UTF-8\"\nLC_NUMERIC=\"C.UTF-8\"\nLC_TIME=\"C.UTF-8\"\nLC_ALL="
+    },
+    "git": {
+        "branch": "paper-writing",
+        "commit": "970314e4ce5701554c16923ea07ae7c3d982933a",
+        "status": "?? scripts/"
+    }
+}
