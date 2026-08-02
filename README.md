@@ -48,7 +48,12 @@ Download the dataset according to `docs/dataset.md`. EXP09 and EXP10 validate pr
 
 ## Citation
 
-Please cite the accompanying manuscript and this repository. A Zenodo DOI will be added after the first public release; no DOI is asserted before that release. See `CITATION.cff`.
+Please cite the accompanying manuscript and this repository.
+
+Zenodo DOI:
+https://doi.org/10.5281/zenodo.21762690
+
+See CITATION.cff for citation metadata.
 
 ## License
 
