@@ -71,4 +71,4 @@ Sujal Gupta
 
 ## Acknowledgements
 
-We acknowledge the APTOS 2019 Blindness Detection dataset contributors and the open-source scientific Python ecosystem.
+I acknowledge the APTOS 2019 Blindness Detection dataset contributors and the open-source scientific Python ecosystem.
