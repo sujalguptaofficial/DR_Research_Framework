@@ -57,7 +57,7 @@ Download the dataset according to `docs/dataset.md`. EXP09 and EXP10 validate pr
 Please cite the accompanying manuscript and this repository.
 
 Zenodo DOI:
-https://doi.org/10.5281/zenodo.21762690
+https://doi.org/10.5281/zenodo.22056828
 
 See CITATION.cff for citation metadata.
 
