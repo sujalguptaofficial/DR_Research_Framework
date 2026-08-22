@@ -2,6 +2,12 @@
 
 This repository provides a reproducible five-class diabetic-retinopathy grading framework based on the APTOS 2019 Blindness Detection dataset. It covers preprocessing, dual-CNN feature extraction, feature-space balancing, Transformer and LightGBM meta-learning, leakage-aware cross-validation, evaluation, visualization, statistics, and archival packaging.
 
+## Final Performance
+The final optimized model (**ResNet50 + DenseNet121 + Fold-Local SMOTEENN + LightGBM (Cost-sensitive) + TTA**) achieves:
+- **Test Accuracy**: 83.48%
+- **QWK**: 0.8701
+- **Macro F1**: 0.6364
+
 ## Experimental pipeline
 
 | Experiment | Purpose |

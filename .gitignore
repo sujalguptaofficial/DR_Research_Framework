@@ -50,3 +50,13 @@ runs/
 # Dataset
 dataset/raw/
 dataset/processed/
+dataset/clean/
+dataset/metadata/
+.keras_config/
+INTERNAL_RESEARCH_DOCUMENTS/
+outputs/
+*.keras
+*.h5
+*.pth
+*.pt
+*.ckpt
