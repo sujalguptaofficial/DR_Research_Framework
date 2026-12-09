@@ -31,7 +31,7 @@ The final optimized model (**ResNet50 + DenseNet121 + Fold-Local SMOTEENN + Ligh
 ## Installation and execution
 
 ```bash
-git clone https://github.com/sujalguptaofficial-create/DR_Research_Framework.git
+git clone https://github.com/sujalguptaofficial/DR_Research_Framework.git
 cd DR_Research_Framework
 python3.10 -m venv .venv
 source .venv/bin/activate
