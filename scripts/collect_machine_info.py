@@ -1,7 +1,5 @@
 import json
-import os
 import platform
-import socket
 import subprocess
 import sys
 from datetime import datetime
@@ -12,84 +10,78 @@ OUT = ROOT / "docs" / "machine_info"
 OUT.mkdir(parents=True, exist_ok=True)
 
 
-def run(cmd):
+def sanitize_paths(text: str) -> str:
+    if not text:
+        return text
+    cleaned = text.replace(str(ROOT), "<repo_root>")
+    home = str(Path.home())
+    if home:
+        cleaned = cleaned.replace(home, "<home>")
+    return cleaned
+
+
+def run(args: list[str]) -> str:
     try:
-        return subprocess.check_output(
-            cmd,
-            shell=True,
+        out = subprocess.check_output(
+            args,
             text=True,
-            stderr=subprocess.DEVNULL
+            stderr=subprocess.DEVNULL,
         ).strip()
+        return sanitize_paths(out)
     except Exception:
         return "Unavailable"
 
 
-info = {}
-
-info["timestamp"] = datetime.now().isoformat()
-info["hostname"] = socket.gethostname()
-info["username"] = os.getenv("USER")
-
-info["platform"] = {
-    "system": platform.system(),
-    "release": platform.release(),
-    "version": platform.version(),
-    "machine": platform.machine(),
-    "processor": platform.processor(),
-    "architecture": platform.architecture()[0],
-}
-
-info["python"] = {
-    "version": sys.version,
-    "executable": sys.executable,
-}
-
-info["hardware"] = {
-    "cpu_brand": run("sysctl -n machdep.cpu.brand_string"),
-    "physical_cores": run("sysctl -n hw.physicalcpu"),
-    "logical_cores": run("sysctl -n hw.logicalcpu"),
-    "memory_bytes": run("sysctl -n hw.memsize"),
-    "model": run("sysctl -n hw.model"),
-}
-
-info["disk"] = run("df -h")
-
-info["gpu"] = {
-    "metal": run("system_profiler SPDisplaysDataType"),
-    "cuda": run("python -c \"import torch;print(torch.cuda.is_available())\""),
-    "mps": run("python -c \"import torch;print(torch.backends.mps.is_available())\""),
-}
-
-info["software"] = {
-    "pip": run("pip --version"),
-    "git": run("git --version"),
-    "timezone": run("date"),
-    "locale": run("locale"),
-}
-
-info["git"] = {
-    "branch": run("git branch --show-current"),
-    "commit": run("git rev-parse HEAD"),
-    "status": run("git status --short"),
+info = {
+    "timestamp": datetime.now().isoformat(),
+    "hostname": "<redacted>",
+    "username": "<redacted>",
+    "platform": {
+        "system": platform.system(),
+        "release": platform.release(),
+        "version": platform.version(),
+        "machine": platform.machine(),
+        "processor": platform.processor(),
+        "architecture": platform.architecture()[0],
+    },
+    "python": {
+        "version": sys.version,
+        "executable": sanitize_paths(sys.executable),
+    },
+    "hardware": {
+        "cpu_brand": run(["sysctl", "-n", "machdep.cpu.brand_string"]),
+        "physical_cores": run(["sysctl", "-n", "hw.physicalcpu"]),
+        "logical_cores": run(["sysctl", "-n", "hw.logicalcpu"]),
+        "memory_bytes": run(["sysctl", "-n", "hw.memsize"]),
+        "model": run(["sysctl", "-n", "hw.model"]),
+    },
+    "gpu": {
+        "cuda": run([sys.executable, "-c", "import torch; print(torch.cuda.is_available())"]),
+        "mps": run([sys.executable, "-c", "import torch; print(torch.backends.mps.is_available())"]),
+    },
+    "software": {
+        "pip": run([sys.executable, "-m", "pip", "--version"]),
+        "git": run(["git", "--version"]),
+        "timezone": run(["date"]),
+    },
+    "git": {
+        "branch": run(["git", "branch", "--show-current"]),
+        "commit": run(["git", "rev-parse", "HEAD"]),
+        "status": "",
+    },
 }
 
 (OUT / "machine_info.json").write_text(
-    json.dumps(info, indent=4),
-    encoding="utf-8"
+    json.dumps(info, indent=4) + "\n",
+    encoding="utf-8",
 )
 
 (OUT / "pip_freeze.txt").write_text(
-    run("pip freeze"),
-    encoding="utf-8"
+    run([sys.executable, "-m", "pip", "freeze"]) + "\n",
+    encoding="utf-8",
 )
 
-(OUT / "environment_variables.txt").write_text(
-    "\n".join(f"{k}={v}" for k, v in sorted(os.environ.items())),
-    encoding="utf-8"
-)
-
-summary = f"""
-==========================
+summary = f"""==========================
 Machine Information
 ==========================
 
@@ -127,7 +119,7 @@ Python:
 {sys.version}
 
 Executable:
-{sys.executable}
+{info["python"]["executable"]}
 
 Git:
 {info["git"]["commit"]}
@@ -151,5 +143,4 @@ Apple Metal (MPS):
 """
 
 (OUT / "README.txt").write_text(summary, encoding="utf-8")
-
-print(f"Machine information written to {OUT}")
+print(f"Sanitized machine information written to {OUT}")

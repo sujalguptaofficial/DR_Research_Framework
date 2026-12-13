@@ -1,4 +1,3 @@
-
 ==========================
 Machine Information
 ==========================
@@ -7,10 +6,10 @@ Generated:
 2026-08-02T23:21:15.368604
 
 Hostname:
-Mac.bbrouter
+<redacted>
 
 User:
-sujalgupta
+<redacted>
 
 OS:
 macOS-26.5.2-arm64-arm-64bit-Mach-O
@@ -37,7 +36,7 @@ Python:
 3.13.14 (main, Jun 10 2026, 12:24:04) [Clang 21.0.0 (clang-2100.0.123.102)]
 
 Executable:
-/Users/sujalgupta/Downloads/DR_Research_Framework/.venv-exp04/bin/python
+<repo_root>/.venv-exp04/bin/python
 
 Git:
 9addaa477c6639b1d1fd7e1140620c86e4d47416
@@ -46,7 +45,7 @@ Branch:
 main
 
 Pip:
-pip 26.2 from /Users/sujalgupta/Downloads/DR_Research_Framework/.venv-exp04/lib/python3.13/site-packages/pip (python 3.13)
+pip 26.2 from <repo_root>/.venv-exp04/lib/python3.13/site-packages/pip (python 3.13)
 
 Git Version:
 git version 2.50.1 (Apple Git-155)

@@ -164,7 +164,7 @@ TensorFlow.
 Open a terminal and enter the project folder exactly:
 
 ```bash
-cd /Users/sujalgupta/Downloads/DR_Research_Framework
+cd DR_Research_Framework
 ```
 
 The existing `.venv` uses Python 3.14, which cannot install the pinned

@@ -113,7 +113,7 @@ TensorFlow 2.21 needs Python 3.10–3.13. From the project root, first create a
 supported environment if you have not already done so:
 
 ```bash
-cd /Users/sujalgupta/Downloads/DR_Research_Framework
+cd DR_Research_Framework
 python3.13 -m venv .venv-exp04
 source .venv-exp04/bin/activate
 python -m pip install --upgrade pip
