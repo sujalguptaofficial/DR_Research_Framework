@@ -1,0 +1,22 @@
+experiment:
+  name: EXP01
+  milestone: 1
+  seed: 42
+
+data:
+  raw_dir: dataset/raw
+  train_csv: dataset/raw/train.csv
+  valid_csv: dataset/raw/valid.csv
+  test_csv: dataset/raw/test.csv
+  clean_splits_dir: dataset/splits
+  output_dir: outputs/EXP01
+
+integrity:
+  hash_algorithm: sha256
+  verify_decoded_rgb_pixels: true
+  purge_conflicting_label_groups: true
+  inscribed_square_crop: [33, 191, 33, 191]
+  perceptual_thresholds:
+    max_inscribed_dhash_distance: 6
+    min_inscribed_ncc: 0.90
+    min_cnn_cosine_similarity: 0.985

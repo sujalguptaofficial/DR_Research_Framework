@@ -12,7 +12,7 @@ EXP05 module participates in the EXP06 data path.
 
 ```text
 EXP05 fused train features + train labels
-  -> EXP06 input validation -> dynamic SMOTE -> ENN -> balanced training set
+  -> EXP06 input validation -> adaptive-k SMOTE -> ENN -> balanced training set
   -> EXP06 reports, figures, and checksums
 
 EXP05 validation/test features -> SHA256 integrity verification only

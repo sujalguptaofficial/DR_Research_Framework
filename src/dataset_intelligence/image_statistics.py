@@ -14,13 +14,13 @@ def image_statistics(dataset_path: Path) -> None:
     print("=" * 60)
 
     if not image_dir.exists():
-        print("❌ train_images folder not found.")
+        print("[MISSING] train_images folder not found.")
         return
 
     image_files = sorted(image_dir.glob("*.png"))
 
     if len(image_files) == 0:
-        print("❌ No PNG images found.")
+        print("[MISSING] No PNG images found.")
         return
 
     widths = []

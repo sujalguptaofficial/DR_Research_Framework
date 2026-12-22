@@ -4,12 +4,10 @@ Publication-quality Class Distribution Figure
 
 Creates
 
-outputs/
-└── EXP03/
-    └── visualization/
-        class_distribution.png
-        class_distribution.pdf
-        class_distribution.svg
+outputs/EXP03/visualization/
+    class_distribution.png
+    class_distribution.pdf
+    class_distribution.svg
 
 Author: Sujal Gupta
 ==============================================================================
@@ -468,6 +466,7 @@ def generate_class_distribution():
     save_figure(
         fig,
         output_dir / "class_distribution.png",
+        close=False,
     )
 
     fig.savefig(

@@ -2,7 +2,7 @@
 
 ## Architecture summary
 
-EXP01–EXP03 produce validated CSV manifests and normalized image arrays. EXP04
+EXP01 to EXP03 produce validated CSV manifests and normalized image arrays. EXP04
 validates those same manifests, constructs `tf.data` batches, trains the two
 CNNs, and exports their GAP feature extractors. EXP05 is inference-only: it
 reads the already exported ResNet50 and DenseNet121 models and writes new

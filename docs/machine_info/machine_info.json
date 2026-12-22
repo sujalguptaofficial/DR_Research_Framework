@@ -1,40 +1,36 @@
 {
-    "timestamp": "2026-08-02T23:21:15.368604",
-    "hostname": "<redacted>",
-    "username": "<redacted>",
-    "platform": {
-        "system": "Darwin",
-        "release": "25.5.0",
-        "version": "Darwin Kernel Version 25.5.0: Tue Jun  9 22:28:17 PDT 2026; root:xnu-12377.121.10~1/RELEASE_ARM64_T8142",
-        "machine": "arm64",
-        "processor": "arm",
-        "architecture": "64bit"
-    },
-    "python": {
-        "version": "3.13.14 (main, Jun 10 2026, 12:24:04) [Clang 21.0.0 (clang-2100.0.123.102)]",
-        "executable": "<repo_root>/.venv-exp04/bin/python"
-    },
-    "hardware": {
-        "cpu_brand": "Apple M5",
-        "physical_cores": "10",
-        "logical_cores": "10",
-        "memory_bytes": "17179869184",
-        "model": "Mac17,3"
-    },
-    "gpu": {
-        "metal": "Apple M5 (8-core GPU, Metal 4)",
-        "cuda": "False",
-        "mps": "True"
-    },
-    "software": {
-        "pip": "pip 26.2 (<repo_root>/.venv-exp04, python 3.13)",
-        "git": "git version 2.50.1 (Apple Git-155)",
-        "timezone": "Sun Aug  2 23:21:17 IST 2026",
-        "locale": "LANG=\"C.UTF-8\""
-    },
-    "git": {
-        "branch": "main",
-        "commit": "9addaa477c6639b1d1fd7e1140620c86e4d47416",
-        "status": ""
-    }
+  "timestamp_utc": "2026-12-22T15:37:45.645142+00:00",
+  "hostname": "<redacted>",
+  "username": "<redacted>",
+  "platform": {
+    "system": "Darwin",
+    "release": "27.3.0",
+    "version": "Darwin Kernel Version 27.3.0: Sat Nov 14 16:59:36 PST 2026; root:xnu-13432.61.2~6/RELEASE_ARM64_T8142",
+    "machine": "arm64",
+    "processor": "arm",
+    "architecture": "64bit"
+  },
+  "python": {
+    "version": "3.13.14 (main, Jun 10 2026, 12:24:04) [Clang 21.0.0 (clang-2100.0.123.102)]",
+    "executable": "<repo_root>/.venv/bin/python"
+  },
+  "hardware": {
+    "cpu_brand": "Apple M5",
+    "physical_cores": "10",
+    "logical_cores": "10",
+    "memory_bytes": "17179869184",
+    "model": "Mac17,3"
+  },
+  "accelerators": {
+    "tensorflow_physical_devices": "['CPU']",
+    "execution_backend": "CPU"
+  },
+  "software": {
+    "package_manager": "uv 0.13.10 (Homebrew 2026-11-24 aarch64-apple-darwin) (<repo_root>/.venv/bin/python)",
+    "git": "git version 2.54.0 (Apple Git-157)"
+  },
+  "git": {
+    "branch": "main",
+    "base_commit": "6819cfeca69f44ae8bb36e8f4d4001730f1ef430"
+  }
 }

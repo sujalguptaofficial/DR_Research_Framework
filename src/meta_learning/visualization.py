@@ -79,8 +79,8 @@ def _plot_precision_recall(labels: np.ndarray, probabilities: np.ndarray, output
         average_precisions.append(average_precision)
         axis.plot(recall, precision, label=f"Class {index} (AP={average_precision:.3f})"); plotted += 1
     if not plotted:
-        plt.close(figure); raise ValueError("Precision–Recall requires at least one represented class.")
-    axis.set(xlabel="Recall", ylabel="Precision", title=f"One-vs-Rest Precision–Recall (macro AP={np.mean(average_precisions):.3f})")
+        plt.close(figure); raise ValueError("Precision-Recall requires at least one represented class.")
+    axis.set(xlabel="Recall", ylabel="Precision", title=f"One-vs-Rest Precision-Recall (macro AP={np.mean(average_precisions):.3f})")
     axis.legend(); figure.savefig(output / "precision_recall_curve.png"); plt.close(figure)
 
 

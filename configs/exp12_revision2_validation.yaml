@@ -1,0 +1,38 @@
+experiment:
+  name: EXP12
+  milestone: 12
+  seed: 42
+
+inputs:
+  clean_features_dir: outputs/final_clean/EXP05
+  raw_features_dir: outputs/EXP05
+  normalized_images_dir: outputs/EXP03
+  exp04_dir: outputs/EXP04
+  clean_splits_dir: dataset/splits
+
+output_dir: outputs/EXP12
+
+smoteenn:
+  smote_sampling_strategy: not majority
+  smote_k_neighbors: 5
+  enn_n_neighbors: 3
+  enn_kind_sel: all
+  enn_sampling_strategy: auto
+
+lightgbm:
+  objective: multiclass
+  num_classes: 5
+  n_estimators: 300
+  learning_rate: 0.03
+  num_leaves: 31
+  max_depth: -1
+  min_child_samples: 20
+  deterministic: true
+  force_col_wise: true
+
+statistics:
+  ci_bootstraps: 1000
+  paired_bootstraps: 10000
+  confidence_level: 0.95
+  transformer_seeds: [42, 123, 456, 789, 1024]
+  cv_folds: 3

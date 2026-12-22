@@ -97,7 +97,7 @@ def create_figure(figsize):
 # Save Figure
 # ---------------------------------------------------------------------
 
-def save_figure(fig, output_path: Path):
+def save_figure(fig, output_path: Path, close: bool = True):
 
     fig.savefig(
         output_path,
@@ -106,4 +106,5 @@ def save_figure(fig, output_path: Path):
         facecolor=FIGURE_FACE_COLOR
     )
 
-    plt.close(fig)
+    if close:
+        plt.close(fig)

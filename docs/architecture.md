@@ -1,380 +1,50 @@
-# Pipeline Architecture — Complete Technical Specification
+# Pipeline Architecture and Technical Specification
 
-## Overview Diagra
-APTOS 2019 Dataset (3,662 images)
-           │
-           ▼
-    [Stratified 90/10 Split]
-           │
-    ┌──────┴──────┐
-    │             │
-Training Set   Test Set
-(3,296 images) (366 images)
-                    │
-                    └── LOCKED. Never touched until final evaluation.
-           │
-           ▼
-[3-Fold Stratified Cross-Validation]
-           │
-      For each fold (3 total)
-           │
-    ├──────────────────────────────────────────────────────────┐
-    │                                                          │
-    ▼                                                          ▼
-Training Fold (~2,197 images)                      Validation Fold (~1,099 images)
-    │                                                          │
-    ▼                                                          │
-[Ben Graham + CLAHE Preprocessing]                             │
-    │                                                          │
-    ▼                                                          │
-[Albumentations Augmentation]                                  │
-    │                                                          │
-    ▼                                                          │
-┌───────────────────────┐                           No SMOTEENN
-│                       │                                  │
-▼                       ▼                                  ▼
-ResNet50           DenseNet121                 Feature Extraction
-30 epochs          30 epochs                          │
-No EarlyStopping   No EarlyStopping                   ▼
-│                       │                    Meta-Learner Prediction
-▼                       ▼                             │
-2048-D GAP         1024-D GAP                         ▼
-│                       │                 Store OOF Predictions
-└───────────┬───────────┘                             │
-            ▼                                         │
-     Concatenate Features                             │
-       (3,072-D Vector)                               │
-            │                                         │
-            ▼                                         │
-       L2 Normalization                               │
-            │                                         │
-            ▼                                         │
- SMOTEENN (Training Features Only)                    │
- Balanced Feature Space (~6,320 samples)              │
-            │                                         │
-      ┌─────┴─────┐                                   │
-      │           │                                   │
-      ▼           ▼                                   │
- Transformer   LightGBM                               │
- Meta-Learner Meta-Learner                            │
-      │           │                                   │
-      └─────┬─────┘                                   │
-            ▼                                         │
- Average Class Probabilities                          │
-            │                                         │
-            └─────────────────────────────────────────┘
-                          │
-                          ▼
-          Stack All OOF Predictions
-              (3,296 OOF Records)
-                          │
-                          ▼
- Retrain Final CNNs on All 3,296 Training Images
-                          │
-                          ▼
-      Extract 3,072-D Feature Vectors
-                          │
-                          ▼
-     Apply SMOTEENN to Development Features
-                          │
-                          ▼
- Train Final Transformer + Final LightGBM
-                          │
-                          ▼
- Average Class Probabilities
-                          │
-                          ▼
- Final Evaluation on Locked Test Set
-         (366 Images — One Time Only)
+## 1. End-to-end data flow
 
-## Component 1: Base CNN Feature Extractors
+1. **Raw APTOS 2019 ingestion and SHA-256 deduplication (`EXP01`, `dataset/splits/`)**:
+   - Raw corpus: `3,662` fundus PNGs (`2,930` raw train, `366` raw validation, `366` raw test across `3,534` unique SHA-256 file and decoded-RGB digests).
+   - Duplicate and label-conflict purge: `158` instances removed (`126` train, `5` validation, `27` test), leaving `3,504` unique, non-conflicting images (`2,804` clean train, `361` clean validation, `339` clean test) with `0` cross-split SHA-256 overlaps.
 
-The final base CNN architectures are selected after systematic benchmarking
-under a fixed evaluation protocol. The configurations described below
-correspond to the architectures retained for the final framework.
+2. **Five-stage retinal image preprocessing (`EXP03`, `src/preprocessing/`)**:
+   - Grayscale threshold (`> 7`) circular fundus bounding-box crop.
+   - Ben Graham local illumination subtraction (`4 * I - 4 * GaussianBlur(I, sigma=30) + 128`).
+   - LAB luminance-channel CLAHE (`clip_limit = 2.0`, `tile_grid_size = 8x8`).
+   - Area-interpolated resize to `224 x 224 x 3`.
+   - Channel-wise ImageNet normalization (`mean = [0.485, 0.456, 0.406]`, `std = [0.229, 0.224, 0.225]`), persisted as `float32` `.npy` tensors.
 
-### ResNet50
+3. **Two-phase dual-CNN fine-tuning (`EXP04`, `src/training/`, `src/models/`)**:
+   - Backbones: ImageNet-initialized `ResNet50` (`24,113,541` total parameters; `2,048`-D Global Average Pooling) and `DenseNet121` (`7,301,189` total parameters; `1,024`-D Global Average Pooling), each topped with `Dense(256, ReLU) -> Dropout(0.30) -> Dense(5, Softmax)`.
+   - Phase 1 (Warm-up): `5` epochs with frozen backbone, Adam `lr = 1e-3`, batch size `16`.
+   - Phase 2 (Fine-tuning): `25` epochs (`30` total epochs) with trailing `10` backbone layers unfrozen and `BatchNormalization` layers kept frozen (`7` trainable non-BN backbone layers; `4,985,349` trainable parameters in `ResNet50`, `427,525` in `DenseNet121`), Adam `lr = 1e-4`, checkpointing best validation accuracy.
 
-- Pretrained weights: ImageNet
-- Original classification head removed
-- Added classification head:
-  - GlobalAveragePooling2D
-  - Dense(256, ReLU)
-  - Dense(5, Softmax)
-- Fine-tuning: Last 10 backbone layers unfrozen
-- Feature representation: 2,048-dimensional Global Average Pooling (GAP) vector
-- Optimizer: Adam
-- Loss: Categorical Cross-Entropy
-- Input size: 224 × 224 × 3
-- Training schedule: Fixed 30 epochs (no early stopping)
+4. **Feature concatenation and L2 normalization (`EXP05`, `src/feature_extraction/`)**:
+   - Temporary CNN classification heads are removed, exposing the `2,048`-D `ResNet50` GAP vector and `1,024`-D `DenseNet121` GAP vector.
+   - Vectors are concatenated into a `3,072`-D embedding `f_concat = [f_resnet50 ; f_densenet121]` and projected onto the unit hypersphere via row-wise L2 normalization (`f = f_concat / ||f_concat||_2`).
 
-### DenseNet121
+5. **Training-only feature-space `SMOTEENN` (`EXP06`, `scripts/02_train_final_model.py`)**:
+   - Applied strictly inside the training set (or strictly inside each cross-validation training fold; never on validation or test embeddings).
+   - Step A (`SMOTE`, `sampling_strategy="not majority"`, `k_neighbors=5`, `seed=42`): Upsamples Grades `1..4` to match Grade `0` (`2,804 -> 7,135`; `1,427` per class on full clean train).
+   - Step B (`EditedNearestNeighbours`, `n_neighbors=3`, `kind_sel="all"`, `sampling_strategy="auto"`): Removes non-minority samples whose 3 nearest neighbors do not unanimously share their class label (`7,135 -> 6,678` on full clean train: `{0: 1427, 1: 1408, 2: 1037, 3: 1399, 4: 1407}`).
+   - Geometric note: Chordal Euclidean interpolation between unit-norm vectors shrinks synthetic vectors inside the unit hypersphere (`37.45%` of balanced vectors have `||x||_2 < 0.99`) and does not guarantee membership on a curved nonlinear feature manifold.
 
-- Pretrained weights: ImageNet
-- Original classification head removed
-- Added classification head:
-  - GlobalAveragePooling2D
-  - Dense(256, ReLU)
-  - Dense(5, Softmax)
-- Fine-tuning: Last 10 backbone layers unfrozen
-- Feature representation: 1,024-dimensional Global Average Pooling (GAP) vector
-- Optimizer: Adam
-- Loss: Categorical Cross-Entropy
-- Input size: 224 × 224 × 3
-- Training schedule: Fixed 30 epochs (no early stopping)
+6. **Cost-sensitive `LightGBM` meta-learner and two-view TTA (`EXP08`, `scripts/02_train_final_model.py`, `scripts/03_run_final_inference.py`)**:
+   - Post-ENN class counts remain unequal (`1,037` in Grade 2 vs `1,427` in Grade 0), so inverse-frequency balanced sample weights `w_c = N / (5 * N_c)` are passed via `sample_weight`.
+   - `LGBMClassifier`: `objective="multiclass"`, `num_class=5`, `n_estimators=300`, `learning_rate=0.03`, `num_leaves=31`, `max_depth=-1`, `min_child_samples=20`, `deterministic=True`, `force_col_wise=True`, `random_state=42`.
+   - Inference-time TTA averages predicted class probabilities over original and horizontally flipped test images: `P_final = 0.5 * (P(x) + P(flip(x)))`.
 
-## Component 2: Feature Extraction
+## 2. Comparative Transformer meta-learner (`EXP07`, `src/meta_learning/`)
 
-After CNN training, the temporary classification heads are discarded.
-Feature extraction is performed using the output of each backbone's
-Global Average Pooling (GAP) layer.
+`EXP07` implements a 2-block tokenized Transformer encoder (`token_count=24`, `embedding_dim=128`, `encoder_blocks=2`, `attention_heads=4` with `key_dim=32`, GELU FFN `256 -> 128`, `dropout_rate=0.20`, `GlobalAveragePooling1D`, `Dense(5, softmax)`):
 
-## Preprocessing Outputs
+- `tokenization="global_linear"` (default `EXP07`): `Dense(3072 -> 3072)` followed by `Reshape(24, 128)` (`9,705,861` parameters).
+- `tokenization="contiguous_chunks"` (ablation control): `Reshape(24, 128)` followed by shared `Dense(128 -> 128)` (`282,117` parameters).
 
-Before CNN feature extraction, every image undergoes the complete
-preprocessing pipeline. Rather than retaining only the final processed
-images, the framework preserves every intermediate preprocessing stage
-to support quality assurance, reproducibility, debugging, and
-publication-quality visualization.
+Because `SMOTEENN` outputs samples sorted monotonically by class label (`0..4`, ending with `1,407` consecutive Grade 4 vectors), training a mini-batch neural network without post-resampling dataset shuffling causes late-epoch gradient updates to be dominated by pure Grade 4 batches (`7.96%` test collapse). `experiments/EXP07/run.py` enables `tf.data.Dataset.shuffle` by default (`shuffle: true` in `configs/exp07_transformer.yaml`) and retains `--no-shuffle` for reproducing the historical collapse analysis. Even with shuffling restored across multiple random seeds, `SMOTEENN` reduces Transformer test accuracy and Macro F1 under both tokenizations, whereas tree-based `LightGBM` improves minority-class sensitivity, Macro F1, Balanced Accuracy, and G-Mean.
 
-All preprocessing outputs are organized as follows:
+## 3. Cross-validation leakage governance (`EXP09`, `EXP12`)
 
-outputs/
-└── EXP03/
-    ├── train/
-    │   ├── border_crop/
-    │   ├── ben_graham/
-    │   ├── clahe/
-    │   ├── resize/
-    │   └── normalize/
-    │
-    ├── val/
-    │   ├── border_crop/
-    │   ├── ben_graham/
-    │   ├── clahe/
-    │   ├── resize/
-    │   └── normalize/
-    │
-    ├── test/
-    │   ├── border_crop/
-    │   ├── ben_graham/
-    │   ├── clahe/
-    │   ├── resize/
-    │   └── normalize/
-    │
-    ├── report/
-    │   ├── preprocessing_report.txt
-    │   ├── image_statistics.csv
-    │   ├── preprocessing_summary.csv
-    │   └── class_distribution.csv
-    │
-    └── visualization/
-        ├── preprocessing_pipeline.png
-        ├── preprocessing_grid.png
-        ├── grade0_comparison.png
-        ├── grade1_comparison.png
-        ├── grade2_comparison.png
-        ├── grade3_comparison.png
-        ├── grade4_comparison.png
-        ├── class_distribution.png
-        └── image_resolution_distribution.png
+Two cross-validation regimes must be distinguished when interpreting out-of-fold (OOF) metrics:
 
-This design preserves every preprocessing stage, allowing complete
-experiment reproducibility, visual verification of each preprocessing
-operation, quality assurance, debugging, and generation of
-publication-ready figures.
-
-Feature dimensions:
-
-- ResNet50 GAP features: **2,048**
-- DenseNet121 GAP features: **1,024**
-
-The two feature vectors are concatenated to form a unified
-**3,072-dimensional feature representation**.
-
-Each concatenated feature vector is then L2-normalized before any
-downstream learning step. This normalization ensures that both CNNs
-contribute proportionally to the final representation.
-
-## Component 3: Feature-Space SMOTEENN
-
-SMOTEENN is applied **only** to the 3,072-dimensional feature vectors
-from the **training partition of each cross-validation fold**.
-
-It is **never applied** to:
-
-- Validation features
-- Test features
-- Raw retinal images
-
-### Scientific Rationale
-
-Applying oversampling directly to retinal images would generate synthetic
-pixel-level images that may not preserve clinically meaningful retinal
-structures.
-
-Instead, each retinal image is first transformed into a high-level semantic
-representation by the CNN feature extractors. SMOTEENN is then applied in
-this learned feature space, where interpolation occurs between meaningful
-feature representations rather than image pixels.
-
-This approach addresses class imbalance while preserving the integrity of
-the original validation and test datasets and maintaining a leakage-free
-evaluation protocol.
-
-### SMOTEENN Configuration
-
-- SMOTE neighbors:
-  `min(5, minority_class_count − 1)`
-- Edited Nearest Neighbors (ENN): 3 neighbors
-- Random seed: Fixed and recorded from the experiment configuration
-
-For every experiment, the framework records:
-
-- Class distribution before SMOTEENN
-- Class distribution after SMOTEENN
-- Number of synthetic samples generated
-- Number of samples removed by ENN
-- Random seed used
-
-## Component 4: Transformer Meta-Learner
-
-The Transformer receives one **3,072-dimensional feature vector**
-per retinal image.
-
-### Default Architecture
-
-- Linear projection layer
-- Transformer encoder
-- Multi-head self-attention
-- Feed-forward network
-- Residual connections
-- Layer normalization
-- Classification head
-- Softmax output
-
-The Transformer learns high-level interactions among the fused CNN
-features that may not be captured by conventional machine learning
-models.
-
-The architectural hyperparameters—including the projection dimension,
-number of encoder layers, attention heads, feed-forward width, dropout,
-batch size, and learning rate—are configurable and may be optimized
-during the hyperparameter optimization stage using Optuna.
-
-Output:
-
-- Five-class probability vector
-
-## Component 5: LightGBM Meta-Learner
-
-LightGBM receives the same **3,072-dimensional feature vector**
-used by the Transformer.
-
-It provides a complementary tree-based decision model capable of
-capturing complex non-linear feature interactions.
-
-The final LightGBM hyperparameters are determined through Optuna-based
-hyperparameter optimization.
-
-The values reported in the manuscript correspond to the best-performing
-configuration identified during the optimization process.
-
-Output:
-
-- Five-class probability vector
-
-## Component 6: Probability-Level Ensemble Fusion
-
-The final prediction is obtained by averaging the class-probability
-vectors generated independently by:
-
-- Transformer
-- LightGBM
-
-The final predicted class is obtained using the maximum averaged
-probability (argmax).
-
-This probability-level fusion reduces prediction variance and improves
-overall robustness by combining two complementary decision-making
-strategies.
-
-## Two-Phase CNN Training Strategy
-
-### Phase A — Warm-up
-
-Epochs: **1–5**
-
-- Backbone frozen
-- Train only the newly added classifier head
-- Learning rate: 1 × 10⁻³
-
-Purpose:
-
-Adapt the new classifier head without disturbing pretrained ImageNet
-representations.
-
-### Phase B — Fine-Tuning
-
-Epochs: **6–30**
-
-- Unfreeze the last 10 backbone layers
-- Continue training both the classifier head and the unfrozen backbone
-- Learning rate: 1 × 10⁻⁴
-
-Purpose:
-
-Adapt high-level visual representations to retinal lesion patterns while
-preserving the general visual knowledge learned during ImageNet
-pretraining.
-
-## Scientific Rationale of the Complete Framework
-
-The proposed framework integrates complementary deep feature extraction,
-feature-space imbalance correction, and hybrid meta-learning into a single
-reproducible pipeline.
-
-The workflow consists of:
-
-1. Two complementary CNNs learn diverse retinal feature representations.
-2. GAP features are concatenated into a unified 3,072-dimensional feature vector.
-3. Feature-space SMOTEENN balances the minority classes without generating synthetic retinal images.
-4. Transformer learns global feature interactions.
-5. LightGBM learns complementary non-linear decision boundaries.
-6. Probability-level fusion combines both meta-learners to improve robustness and generalization.
-
-Each component is evaluated under a fixed experimental protocol, allowing
-its contribution to be measured independently through controlled
-experiments and ablation studies.
-
-## Learning Hierarchy
-
-### Level 1 — Base CNNs
-
-ResNet50 and DenseNet121 learn complementary retinal representations.
-
-- ResNet50 emphasizes discriminative lesion characteristics through
-  residual learning.
-- DenseNet121 promotes feature reuse and captures fine-grained retinal
-  texture information.
-
-### Level 2 — Feature-Space SMOTEENN
-
-Balances the learned feature representation while preserving the original
-retinal images and maintaining a leakage-free evaluation protocol.
-
-### Level 3 — Transformer
-
-Learns high-level interactions among the fused CNN features using
-self-attention.
-
-### Level 4 — LightGBM
-
-Learns complementary non-linear decision boundaries directly from the
-balanced feature representation.
-
-### Level 5 — Probability Fusion
-
-Combines the strengths of Transformer and LightGBM by averaging their
-probability predictions, reducing prediction variance and improving
-overall robustness.
+1. **Stage-2 meta-learner CV on fixed full-train CNN embeddings**: Isolates `SMOTEENN` within each fold (`86.02%` cost-sensitive OOF accuracy; `86.31%` unweighted `imblearn.combine.SMOTEENN` OOF accuracy vs `98.13%` under pre-split global `SMOTEENN`), quantifying the `-12.70` percentage-point synthetic nearest-neighbor leakage effect. Because Stage-1 CNN backbones were fine-tuned on the training split prior to 3-fold partitioning, Stage-2 OOF metrics still carry representation-level optimism relative to unseen holdout test images (`83.48%`).
+2. **End-to-end fold-isolated CV (`Stage D1` frozen ImageNet features and `Stage D2` fold-isolated CNN fine-tuning)**: Restricts both feature learning and `SMOTEENN` strictly to each fold's training partition so quarantined validation folds have zero supervised influence on CNN weights, checkpoint selection, or resampling.

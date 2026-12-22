@@ -18,6 +18,7 @@ model:
   num_classes: 5
   token_count: 24
   embedding_dim: 128
+  tokenization: global_linear
   encoder_blocks: 2
   attention_heads: 4
   feed_forward_dim: 256
@@ -25,6 +26,7 @@ model:
 
 training:
   batch_size: 64
+  shuffle: true
   optimizer: adam
   learning_rate: 0.0001
   epochs: 30

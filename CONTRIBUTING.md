@@ -16,4 +16,4 @@ Preserve backward compatibility, configuration-driven paths, deterministic seeds
 
 Run relevant tests and validation commands before review. Record configuration and environment details for execution changes. Published experimental results must not be altered without scientific justification and corresponding documentation.
 
-Contributions are subject to the repository Code of Conduct and MIT License.
+Contributions are subject to the repository Code of Conduct and Apache License 2.0.

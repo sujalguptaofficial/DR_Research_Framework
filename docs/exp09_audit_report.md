@@ -2,7 +2,7 @@
 
 ## Confirmed issue
 
-The original EXP09 implementation cross-validated the already-balanced EXP06 matrix. SMOTEENN had been run before `StratifiedKFold`, so synthetic and duplicated rows could be distributed between a fold's training and validation partitions. Audit measurements found 127 exact duplicate rows within the balanced matrix and 165 OOF validation rows (52, 59, and 54 by fold) with an exact duplicate in that fold's training partition. Consequently, the reported 98.13% OOF score is optimistic and is not an unbiased estimate of generalization.
+The original EXP09 implementation cross-validated the already-balanced EXP06 matrix. SMOTEENN had been run before `StratifiedKFold`, so synthetic and duplicated rows could be distributed between a fold's training and validation partitions. Audit measurements found 127 exact duplicate rows within the balanced matrix and 165 OOF validation rows (52, 59, and 54 by fold) with an exact duplicate in that fold's training partition. As a result, the reported 98.13% OOF score is optimistic and is not an unbiased estimate of generalization.
 
 ## Correction
 

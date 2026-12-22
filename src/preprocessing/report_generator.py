@@ -148,7 +148,7 @@ def generate_reports(project_root: Path):
         report_dir / "image_statistics.csv",
     )
 
-    print("✓ image_statistics.csv generated")
+    print("[OK] image_statistics.csv generated")
 
         ############################################################################
     # Class Distribution
@@ -175,7 +175,7 @@ def generate_reports(project_root: Path):
         report_dir / "class_distribution.csv",
     )
 
-    print("✓ class_distribution.csv generated")
+    print("[OK] class_distribution.csv generated")
 
         ############################################################################
     # Preprocessing Summary
@@ -201,7 +201,7 @@ def generate_reports(project_root: Path):
                 "Border removed",
                 "Contrast enhanced (Ben Graham)",
                 "CLAHE applied",
-                "224 × 224 pixels",
+                "224 x 224 pixels",
                 "Pixel values normalized",
             ],
         }
@@ -212,7 +212,7 @@ def generate_reports(project_root: Path):
         report_dir / "preprocessing_summary.csv",
     )
 
-    print("✓ preprocessing_summary.csv generated")
+    print("[OK] preprocessing_summary.csv generated")
 
         ############################################################################
     # Preprocessing Report
@@ -266,7 +266,7 @@ def generate_reports(project_root: Path):
             "1. Border Crop",
             "2. Ben Graham Enhancement",
             "3. CLAHE",
-            "4. Resize (224 × 224)",
+            "4. Resize (224 x 224)",
             "5. Normalization",
         ]
 
@@ -290,7 +290,7 @@ def generate_reports(project_root: Path):
         f.write("End of Report\n")
         f.write("=" * 70 + "\n")
 
-    print("✓ preprocessing_report.txt generated")
+    print("[OK] preprocessing_report.txt generated")
 
 if __name__ == "__main__":
 

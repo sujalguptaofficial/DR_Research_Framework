@@ -119,7 +119,7 @@ def write_experiment_summary(
 
     lines = [
         "=" * 70,
-        f"EXP04 MILESTONE {config.milestone} — "
+        f"EXP04 MILESTONE {config.milestone} - "
         f"{config.model.architecture.upper()} BASELINE SUMMARY",
         "=" * 70,
         f"Model name: {config.model.architecture}",

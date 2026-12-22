@@ -1,4 +1,4 @@
-# EXP04 Milestone 3 — ResNet50 Baseline
+# EXP04 Milestone 3: ResNet50 Baseline
 
 ## Goal
 
@@ -9,15 +9,20 @@ is augmented during training.
 
 ```text
 Validated EXP03 normalized arrays
-        ↓
+        |
+        v
 Milestone 2 tf.data.Dataset
-        ↓
+        |
+        v
 Frozen ImageNet ResNet50 + GAP + Dense classifier
-        ↓
+        |
+        v
 Best checkpoint from warm-up
-        ↓
+        |
+        v
 Reload checkpoint + unfreeze last configured layers
-        ↓
+        |
+        v
 Best ResNet50 model, validation metrics, figures, and GAP extractor
 ```
 
@@ -27,15 +32,20 @@ Best ResNet50 model, validation metrics, figures, and GAP extractor
 
 ```text
 (224, 224, 3) normalized RGB image
-        ↓
+        |
+        v
 ImageNet-pretrained ResNet50 (include_top=False)
-        ↓
+        |
+        v
 GlobalAveragePooling2D
-        ↓
+        |
+        v
 Dense(256, ReLU)
-        ↓
+        |
+        v
 Dropout(0.30)
-        ↓
+        |
+        v
 Dense(5, Softmax)
 ```
 
@@ -82,26 +92,16 @@ mixed-precision details in `metrics/metrics.json`.
 ## Outputs
 
 ```text
-outputs/EXP04/
-└── resnet50/
-    ├── checkpoints/best_resnet50.keras
-    ├── models/feature_extractor.keras
-    ├── metrics/
-│   ├── history.json
-│   ├── metrics.json
-│   ├── validation_metrics.json
-│   ├── training_log.csv
-│   └── classification_report.csv
-    ├── predictions/validation_predictions.csv
-    ├── visualizations/loss.png
-    ├── visualizations/accuracy.png
-    ├── visualizations/confusion_matrix.png
-    ├── tensorboard/
-    ├── cache/
-    ├── reports/
-    │   ├── dataset_validation.json
-    │   └── experiment_summary.txt
-    └── config.yaml
+outputs/EXP04/resnet50/
+  checkpoints/best_resnet50.keras
+  models/feature_extractor.keras
+  metrics/{history.json,metrics.json,validation_metrics.json,training_log.csv,classification_report.csv}
+  predictions/validation_predictions.csv
+  visualizations/{loss.png,accuracy.png,confusion_matrix.png}
+  tensorboard/
+  cache/
+  reports/{dataset_validation.json,experiment_summary.txt}
+  config.yaml
 ```
 
 The feature extractor ends at the trained global-average-pooling layer and is
@@ -109,7 +109,7 @@ the artifact intended for the later feature-space SMOTEENN milestone.
 
 ## How to run
 
-TensorFlow 2.21 needs Python 3.10–3.13. From the project root, first create a
+TensorFlow 2.21 needs Python 3.10 to 3.13. From the project root, first create a
 supported environment if you have not already done so:
 
 ```bash

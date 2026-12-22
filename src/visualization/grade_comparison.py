@@ -258,6 +258,7 @@ def generate_grade_comparisons():
         save_figure(
             fig,
             png_file,
+            close=False,
         )
 
         fig.savefig(
@@ -274,7 +275,7 @@ def generate_grade_comparisons():
 
         plt.close(fig)
 
-        print(f"✓ Grade {grade} comparison generated")
+        print(f"[OK] Grade {grade} comparison generated")
 
 
 ##############################################################################

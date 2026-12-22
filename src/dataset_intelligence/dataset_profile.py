@@ -14,7 +14,7 @@ def dataset_profile(dataset_path: Path) -> None:
     print("=" * 60)
 
     if not csv_path.exists():
-        print("❌ train.csv not found.")
+        print("[MISSING] train.csv not found.")
         return
 
     df = pd.read_csv(csv_path)

@@ -39,7 +39,7 @@ def write_pdf(path: Path, rows: list[dict[str,Any]], validation: list[dict[str,A
         return
     from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table
     from reportlab.lib.styles import getSampleStyleSheet
-    doc=SimpleDocTemplate(str(path),pagesize=letter); styles=getSampleStyleSheet(); story=[Paragraph('DR Research Framework — Final Reproducibility Report',styles['Title']),Spacer(1,20),Paragraph('EXP11 is a read-only packaging and validation milestone. No model training or data regeneration was performed.',styles['BodyText']),Spacer(1,12),Paragraph(f'Repository: {root}',styles['BodyText']),Spacer(1,12),Table([['Milestone','Status','Files']]+[[x['milestone'],x['status'],str(x.get('file_count',0))] for x in validation]),Spacer(1,15),Paragraph(f'Verified artifacts inventoried: {len(rows)}',styles['BodyText'])]; doc.build(story)
+    doc=SimpleDocTemplate(str(path),pagesize=letter); styles=getSampleStyleSheet(); story=[Paragraph('DR Research Framework - Final Reproducibility Report',styles['Title']),Spacer(1,20),Paragraph('EXP11 is a read-only packaging and validation milestone. No model training or data regeneration was performed.',styles['BodyText']),Spacer(1,12),Paragraph(f'Repository: {root}',styles['BodyText']),Spacer(1,12),Table([['Milestone','Status','Files']]+[[x['milestone'],x['status'],str(x.get('file_count',0))] for x in validation]),Spacer(1,15),Paragraph(f'Verified artifacts inventoried: {len(rows)}',styles['BodyText'])]; doc.build(story)
 
 def run(root: Path, config: dict[str,Any]) -> None:
     out=(root/config['experiment']['output_dir']).resolve(); out.mkdir(parents=True,exist_ok=True); (out/'package').mkdir(exist_ok=True)
@@ -51,7 +51,7 @@ def run(root: Path, config: dict[str,Any]) -> None:
     bootstrap=root/'outputs/EXP10/statistics/bootstrap_results.json'; shutil.copy2(bootstrap,out/'bootstrap_results.json') if bootstrap.is_file() else (out/'bootstrap_results.json').write_text(json.dumps({'available':False,'reason':'EXP10 bootstrap results missing'},indent=2),encoding='utf-8')
     (out/'optuna_results.json').write_text(json.dumps({'available':False,'reason':'No Optuna optimization was performed.'},indent=2),encoding='utf-8')
     (out/'experiment_log.json').write_text(json.dumps({'milestones':list(MILESTONES),'python':sys.version,'platform':platform.platform(),'seed':config['experiment']['seed'],'read_only':True},indent=2),encoding='utf-8')
-    (out/'experiment_summary.txt').write_text('EXP11 final reproducibility package\n\nThis package inventories and validates EXP01–EXP10 artifacts without retraining or regeneration.\n',encoding='utf-8')
+    (out/'experiment_summary.txt').write_text('EXP11 final reproducibility package\n\nThis package inventories and validates EXP01 to EXP10 artifacts without retraining or regeneration.\n',encoding='utf-8')
     write_pdf(out/'final_report.pdf',rows,validation,root)
     package=out/'package';
     for path in (root/'configs').glob('*'):

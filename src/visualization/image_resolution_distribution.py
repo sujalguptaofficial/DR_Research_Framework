@@ -5,12 +5,10 @@ Publication-Quality Image Resolution Distribution
 
 Outputs
 -------
-outputs/
-└── EXP03/
-    └── visualization/
-        image_resolution_distribution.png
-        image_resolution_distribution.pdf
-        image_resolution_distribution.svg
+outputs/EXP03/visualization/
+    image_resolution_distribution.png
+    image_resolution_distribution.pdf
+    image_resolution_distribution.svg
 
 Author: Sujal Gupta
 ==============================================================================
@@ -303,10 +301,10 @@ def create_image_resolution_distribution():
     summary = (
         f"n = {stats['n']:,}\n\n"
         f"Median\n"
-        f"{stats['median_width']:.0f} × {stats['median_height']:.0f} px\n\n"
+        f"{stats['median_width']:.0f} x {stats['median_height']:.0f} px\n\n"
         f"Range\n"
-        f"{stats['min_width']:.0f}–{stats['max_width']:.0f} px\n"
-        f"{stats['min_height']:.0f}–{stats['max_height']:.0f} px"
+        f"{stats['min_width']:.0f}-{stats['max_width']:.0f} px\n"
+        f"{stats['min_height']:.0f}-{stats['max_height']:.0f} px"
     )
 
     ax.text(
@@ -371,6 +369,7 @@ def generate_image_resolution_distribution():
     save_figure(
         fig,
         OUTPUT_DIR / "image_resolution_distribution.png",
+        close=False,
     )
 
     fig.savefig(

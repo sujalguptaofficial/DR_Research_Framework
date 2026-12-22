@@ -1,0 +1,13 @@
+DR Research Framework: Feature-Space SMOTEENN with LightGBM Meta-Learning
+for Diabetic Retinopathy Grading (Leakage-Aware Evaluation on APTOS 2019)
+
+Copyright 2026 Sujal Gupta
+ORCID: https://orcid.org/0009-0000-6128-7488
+Repository: https://github.com/sujalguptaofficial/DR_Research_Framework
+Archive DOI: https://doi.org/10.5281/zenodo.25560556
+
+This product includes research software developed by Sujal Gupta for
+leakage-aware diabetic retinopathy severity grading, SHA-256 duplicate
+and label-conflict auditing, dual-CNN feature extraction, feature-space
+SMOTEENN resampling, cost-sensitive LightGBM meta-learning, and paired
+bootstrap statistical validation.

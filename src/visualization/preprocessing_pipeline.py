@@ -304,7 +304,7 @@ def generate_pipeline(project_root: Path):
     output_pdf = output_dir / "preprocessing_pipeline.pdf"
     output_svg = output_dir / "preprocessing_pipeline.svg"
 
-    save_figure(fig, output_png)
+    save_figure(fig, output_png, close=False)
 
     fig.savefig(
         output_pdf,
@@ -322,7 +322,7 @@ def generate_pipeline(project_root: Path):
 
     print()
     print("=" * 70)
-    print("✓ Preprocessing pipeline generated successfully")
+    print("[OK] Preprocessing pipeline generated successfully")
     print(f"Output directory: {output_dir}")
     print("=" * 70)
 

@@ -12,7 +12,7 @@ def class_distribution_pie(dataset_path: Path, output_dir: Path) -> None:
     csv_path = dataset_path / "raw" / "train.csv"
 
     if not csv_path.exists():
-        print("❌ train.csv not found.")
+        print("[MISSING] train.csv not found.")
         return
 
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -44,4 +44,4 @@ def class_distribution_pie(dataset_path: Path, output_dir: Path) -> None:
 
     plt.close()
 
-    print(f"✅ Saved: {save_path}")
+    print(f"[OK] Saved: {save_path}")

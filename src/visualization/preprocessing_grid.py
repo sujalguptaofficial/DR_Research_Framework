@@ -230,6 +230,7 @@ def generate_preprocessing_grid(project_root: Path):
     save_figure(
         fig,
         output_dir / "preprocessing_grid.png",
+        close=False,
     )
 
     fig.savefig(
@@ -248,7 +249,7 @@ def generate_preprocessing_grid(project_root: Path):
 
     print()
     print("=" * 70)
-    print("✓ preprocessing_grid generated successfully")
+    print("[OK] preprocessing_grid generated successfully")
     print(output_dir)
     print("=" * 70)
 

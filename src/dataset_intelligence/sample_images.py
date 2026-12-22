@@ -14,7 +14,7 @@ def sample_images(dataset_path: Path, output_dir: Path) -> None:
     image_dir = dataset_path / "raw" / "train_images"
 
     if not csv_path.exists():
-        print("❌ train.csv not found.")
+        print("[MISSING] train.csv not found.")
         return
 
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -43,4 +43,4 @@ def sample_images(dataset_path: Path, output_dir: Path) -> None:
 
     plt.close()
 
-    print(f"✅ Saved: {save_path}")
+    print(f"[OK] Saved: {save_path}")

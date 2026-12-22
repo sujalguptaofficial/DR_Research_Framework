@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+from dataclasses import replace
 from pathlib import Path
 import shutil
 import sys
@@ -47,6 +48,12 @@ def parse_arguments() -> argparse.Namespace:
         type=Path,
         default=PROJECT_ROOT / "configs" / "exp04_training.yaml",
         help="Path to the complete EXP04 YAML configuration.",
+    )
+    parser.add_argument(
+        "--architecture",
+        choices=("resnet50", "densenet121"),
+        default=None,
+        help="Optional backbone override (resnet50 or densenet121).",
     )
     parser.add_argument(
         "--validate-only",
@@ -96,6 +103,11 @@ def main() -> int:
     arguments = parse_arguments()
     try:
         config = load_exp04_config(arguments.config, PROJECT_ROOT)
+        if arguments.architecture is not None:
+            config = replace(
+                config,
+                model=replace(config.model, architecture=arguments.architecture),
+            )
         artifacts = ExperimentArtifacts.from_config(config)
         artifacts.create_directories()
         configure_logging(artifacts.log_path)

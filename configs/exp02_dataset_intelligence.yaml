@@ -1,0 +1,20 @@
+experiment:
+  name: EXP02
+  milestone: 2
+  seed: 42
+
+data:
+  raw_dir: dataset/raw
+  train_csv: dataset/raw/train.csv
+  clean_splits_dir: dataset/splits
+  output_dir: outputs/EXP02
+
+analysis:
+  num_classes: 5
+  class_names:
+    0: No DR
+    1: Mild NPDR
+    2: Moderate NPDR
+    3: Severe NPDR
+    4: Proliferative DR
+  figure_dpi: 300

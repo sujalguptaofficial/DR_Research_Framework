@@ -1,4 +1,4 @@
-# EXP04 Milestone 2 — Dataset Loader and Augmentation
+# EXP04 Milestone 2: Dataset Loader and Augmentation
 
 ## Goal
 
@@ -18,11 +18,8 @@ outputs/EXP03/test/normalize/*.npy
 
 ## Important project findings and safe resolution
 
-The architecture documentation specifies TensorFlow/Keras CNNs, but the old
-`src/data_loader/aptos_dataset.py` is a PyTorch `Dataset` and the original
-dependency file did not include TensorFlow or Albumentations. It remains
-untouched for backward compatibility. The official EXP04 implementation lives
-in `src/training/`, uses TensorFlow, and is invoked only by
+The official EXP04 implementation lives
+in `src/training/`, uses TensorFlow, and is invoked by
 `experiments/EXP04/run.py`.
 
 The documentation also describes a fixed 90/10 train/test split followed by
@@ -72,7 +69,7 @@ training.
 
 This is the control panel. It stores every path, image contract, seed, batch
 size, cache location, shuffle setting, and augmentation magnitude. Change this
-file—not Python source—when you need a different batch size or want to disable
+file (not Python source) when you need a different batch size or want to disable
 an augmentation. Paths are relative to the repository, so the project remains
 portable after copying it to another computer.
 
@@ -222,7 +219,7 @@ Milestone 2 completed: datasets are ready for future CNN training.
 | Error | Reason | Solution |
 |---|---|---|
 | `TensorFlow is not installed` | The active environment has not installed the new dependency. | Activate `.venv-exp04` and run `python -m pip install -r requirements.txt`. |
-| `No matching distribution found for tensorflow` | The Python version is unsupported. | Recreate the environment with Python 3.10–3.13. |
+| `No matching distribution found for tensorflow` | The Python version is unsupported. | Recreate the environment with Python 3.10 to 3.13. |
 | `Data leakage` | An `id_code` appears in more than one CSV. | Stop; regenerate the split files before training. Never delete only one CSV row to hide the issue. |
 | `missing normalized arrays` | EXP03 did not finish or its output no longer matches a CSV. | Re-run and verify EXP03, then rerun the validation command. |
 | `contains NaN or infinity` | A preprocessing output is invalid. | Inspect and regenerate the named EXP03 image; do not train around it. |

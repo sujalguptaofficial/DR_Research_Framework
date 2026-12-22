@@ -5,17 +5,7 @@ Experiment 03 : Image Preprocessing Pipeline
 
 Pipeline
 
-Raw Images
-    ↓
-Border Crop
-    ↓
-Ben Graham
-    ↓
-CLAHE
-    ↓
-Resize (224 × 224)
-    ↓
-Normalization
+Raw Images -> Border Crop -> Ben Graham -> CLAHE -> Resize (224 x 224) -> Normalization
 
 Author : Sujal Gupta
 ==============================================================================
@@ -105,11 +95,11 @@ def preprocessing_pipeline(project_root: Path):
             normalize_dir,
         )
 
-        print(f"\n✓ {split.upper()} completed.")
+        print(f"\n[OK] {split.upper()} completed.")
 
     print("\nGenerating reports...")
     generate_reports(project_root)
-    print("✓ Reports generated successfully.")
+    print("[OK] Reports generated successfully.")
 
     print("\n" + "=" * 70)
     print("Experiment 03 completed successfully.")

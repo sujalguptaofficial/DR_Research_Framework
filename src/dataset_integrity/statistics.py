@@ -14,7 +14,7 @@ def dataset_statistics(dataset_path: Path) -> None:
     print("=" * 60)
 
     if not csv_path.exists():
-        print("❌ train.csv not found.")
+        print("[MISSING] train.csv not found.")
         return
 
     train_df = pd.read_csv(csv_path)
